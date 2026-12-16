@@ -6,12 +6,16 @@
   <title>Gold Hunter — ระบบจับจังหวะเทรดทองคำ สูตร 3 ด่าน (โลก + ไทย 96.5%)</title>
   <meta name="description" content="เว็บแอปจับจังหวะซื้อ-ขายทองคำโลก (XAU/USD) และทองคำแท่งไทย 96.5% ด้วยสูตร 3 ด่าน (EMA 200 • RSI 14 • MACD) พร้อมแจ้งเตือน LINE OA อัตโนมัติ 24 ชม." />
   <meta name="theme-color" content="#0F131C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gold Hunter" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -40,6 +44,9 @@
         </button>
         <button class="btn btn-ghost" id="btnRefresh" type="button" title="รีเฟรชข้อมูลทันที">
           ↻ <span class="hide-sm">รีเฟรช</span>
+        </button>
+        <button class="btn btn-emerald" id="btnInstallApp" type="button" title="ติดตั้ง Gold Hunter ลงหน้าจอมือถือ">
+          📲 <span>ติดตั้งแอป</span>
         </button>
         <button class="btn btn-gold" id="btnOpenLineModal" type="button">
           💬 LINE OA
@@ -464,9 +471,39 @@
     </div>
   </div>
 
+  <!-- Mobile Install Guide Modal -->
+  <div class="modal-backdrop" id="installModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+      <div class="modal-head">
+        <h3 id="installModalTitle">📲 วิธีติดตั้ง Gold Hunter ลงหน้าจอมือถือ</h3>
+        <button class="icon-close" id="btnCloseInstallModal" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rule-group">
+          <div class="rule-group-title gold-text">🤖 สำหรับ Android (Chrome)</div>
+          <p class="modal-note">
+            1. เปิดเว็บนี้ด้วยแอป <strong>Google Chrome</strong> (ห้ามเปิดค้างในแอป LINE)<br />
+            2. แตะจุด 3 จุด <strong>⋮</strong> มุมขวาบนของ Chrome<br />
+            3. เลือก <strong>"ติดตั้งแอป" (Install app)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong><br />
+            4. กด <strong>"ติดตั้ง"</strong> ไอคอน Gold Hunter จะไปอยู่บนหน้าจอมือถือทันที!
+          </p>
+        </div>
+        <div class="rule-group">
+          <div class="rule-group-title gold-text">🍎 สำหรับ iPhone / iPad (Safari)</div>
+          <p class="modal-note">
+            1. เปิดเว็บนี้ด้วยแอป <strong>Safari</strong><br />
+            2. แตะปุ่ม <strong>แชร์ (รูปสี่เหลี่ยมมีลูกศรชี้ขึ้น ⬆️)</strong> ด้านล่างจอ<br />
+            3. เลื่อนลงแล้วแตะ <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong><br />
+            4. แตะ <strong>"เพิ่ม" (Add)</strong> มุมขวาบน เสร็จเรียบร้อย!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>

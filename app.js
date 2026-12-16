@@ -1892,6 +1892,42 @@ const LINE_USER_ID = '';              // <-- ใส่ LINE User ID ของค
         refreshAllData(false);
       }
     }, 1000);
+    // PWA Install App (1-tap on Android Chrome/Edge, visual guide on iPhone Safari)
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('btnInstallApp');
+    const installModal = document.getElementById('installModal');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone && installBtn) {
+      installBtn.style.display = 'none';
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.style.display = 'inline-flex';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installBtn) installBtn.style.display = 'none';
+      showToast('ติดตั้งแอป Gold Hunter ลงมือถือเรียบร้อย! 🎉', 'success');
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+          }
+        } else if (installModal) {
+          installModal.hidden = false;
+        }
+      });
+    }
+    const btnCloseInstall = document.getElementById('btnCloseInstallModal');
+    if (btnCloseInstall && installModal) {
+      btnCloseInstall.addEventListener('click', () => { installModal.hidden = true; });
+      installModal.addEventListener('click', (e) => { if (e.target === installModal) installModal.hidden = true; });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
