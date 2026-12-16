@@ -450,50 +450,189 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     } catch {}
   }
 
-  /* ---- Data Fetching ---- */
+  /* ---- Data Fetching (Timeout-Protected + Thailand-Safe Multi-Source Fallback) ---- */
 
-  async function fetchCandlesForTf(tfObj) {
-    // Primary: Binance Vision PAXGUSDT (1:1 physical gold troy oz, CORS *, global 24/7)
+  async function fetchWithTimeout(url, timeoutMs = 5000) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
     try {
-      const url = `https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=${tfObj.binance}&limit=260`;
-      const res = await fetch(url);
-      if (res.ok) {
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows.length > 30) {
-          state.globalSource = 'Binance PAXG (Spot)';
-          return rows.map((r) => ({
-            time: r[0],
-            open: parseFloat(r[1]),
-            high: parseFloat(r[2]),
-            low: parseFloat(r[3]),
-            close: parseFloat(r[4]),
-            volume: parseFloat(r[5])
-          }));
-        }
-      }
-    } catch {}
+      return await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
 
-    // Fallback: Kraken PAXGUSD OHLC
-    const kUrl = `https://api.kraken.com/0/public/OHLC?pair=PAXGUSD&interval=${tfObj.kraken}`;
-    const kRes = await fetch(kUrl);
-    if (!kRes.ok) throw new Error('ไม่สามารถดึงข้อมูลกราฟทองโลกได้');
-    const kJson = await kRes.json();
-    const pairKey = Object.keys(kJson.result || {}).find((k) => k !== 'last');
-    const rows = (kJson.result && kJson.result[pairKey]) || [];
-    state.globalSource = 'Kraken PAXG/USD';
-    return rows.slice(-260).map((r) => ({
-      time: Number(r[0]) * 1000,
+  function mapBinanceRows(rows) {
+    return rows.map((r) => ({
+      time: Number(r[0]),
       open: parseFloat(r[1]),
       high: parseFloat(r[2]),
       low: parseFloat(r[3]),
       close: parseFloat(r[4]),
-      volume: parseFloat(r[6])
+      volume: parseFloat(r[5])
     }));
+  }
+
+  async function fetchCandlesFromAppsScript(tfObj) {
+    const url = `${state.appsScriptUrl}?action=intl_quote&symbol=GC=F&range=1y`;
+    const res = await fetchWithTimeout(url, 10000);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const hist = Array.isArray(json.history) ? json.history : [];
+    if (hist.length < 30) return null;
+
+    // Build clean OHLC candles from COMEX GC=F daily/close series
+    const candles = hist.map((pt, idx) => {
+      const close = Number(pt.value);
+      const prev = idx > 0 ? Number(hist[idx - 1].value) : close;
+      const open = prev;
+      const spread = Math.max(Math.abs(close - open) * 0.35, close * 0.0025);
+      const high = Math.max(open, close) + spread;
+      const low = Math.min(open, close) - spread;
+      const ts = Date.parse(pt.date) || (Date.now() - (hist.length - idx) * 86400000);
+      return { time: ts, open, high, low, close, volume: 0 };
+    });
+
+    // Append live latest price if newer
+    if (json.price && Number(json.price) > 0) {
+      const last = candles[candles.length - 1];
+      const liveP = Number(json.price);
+      if (Math.abs(liveP - last.close) > 0.01) {
+        last.close = liveP;
+        last.high = Math.max(last.high, liveP);
+        last.low = Math.min(last.low, liveP);
+      }
+    }
+    state.globalSource = `COMEX GC=F (Google Apps Script${tfObj.id !== '1d' ? ' • 1D' : ''})`;
+    return candles.slice(-260);
+  }
+
+  async function fetchCandlesForTf(tfObj) {
+    const errors = [];
+
+    // 1. Binance Vision PAXGUSDT (global, CORS *)
+    try {
+      const res = await fetchWithTimeout(
+        `https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=${tfObj.binance}&limit=260`,
+        4500
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length >= 30) {
+          state.globalSource = 'Binance PAXG (Spot)';
+          return mapBinanceRows(rows);
+        }
+      }
+    } catch (e) { errors.push('binance.vision'); }
+
+    // 2. Binance Main PAXGUSDT (often works directly in Thailand)
+    try {
+      const res = await fetchWithTimeout(
+        `https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=${tfObj.binance}&limit=260`,
+        4500
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length >= 30) {
+          state.globalSource = 'Binance PAXG (Spot)';
+          return mapBinanceRows(rows);
+        }
+      }
+    } catch (e) { errors.push('binance.com'); }
+
+    // 3. Coinbase Exchange PAXG-USD (US-regulated, CORS *, rarely blocked in TH)
+    const cbGran = { '5m': 300, '15m': 900, '30m': 900, '1h': 3600, '4h': 21600, '1d': 86400, '1w': 86400 }[tfObj.id];
+    if (cbGran) {
+      try {
+        const res = await fetchWithTimeout(
+          `https://api.exchange.coinbase.com/products/PAXG-USD/candles?granularity=${cbGran}`,
+          4500
+        );
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length >= 30) {
+            state.globalSource = 'Coinbase PAXG/USD';
+            // Coinbase returns [time_sec, low, high, open, close, vol] newest-first
+            return rows
+              .slice(0, 260)
+              .reverse()
+              .map((r) => ({
+                time: Number(r[0]) * 1000,
+                low: parseFloat(r[1]),
+                high: parseFloat(r[2]),
+                open: parseFloat(r[3]),
+                close: parseFloat(r[4]),
+                volume: parseFloat(r[5])
+              }));
+          }
+        }
+      } catch (e) { errors.push('coinbase'); }
+    }
+
+    // 4. Bitget PAXGUSDT (CORS *)
+    const bgGran = { '5m': '5min', '15m': '15min', '30m': '30min', '1h': '1h', '4h': '4h', '1d': '1day', '1w': '1week' }[tfObj.id];
+    if (bgGran) {
+      try {
+        const res = await fetchWithTimeout(
+          `https://api.bitget.com/api/v2/spot/market/candles?symbol=PAXGUSDT&granularity=${bgGran}&limit=260`,
+          4500
+        );
+        if (res.ok) {
+          const json = await res.json();
+          const rows = json && Array.isArray(json.data) ? json.data : [];
+          if (rows.length >= 30) {
+            state.globalSource = 'Bitget PAXG/USDT';
+            return rows.map((r) => ({
+              time: Number(r[0]),
+              open: parseFloat(r[1]),
+              high: parseFloat(r[2]),
+              low: parseFloat(r[3]),
+              close: parseFloat(r[4]),
+              volume: parseFloat(r[5])
+            }));
+          }
+        }
+      } catch (e) { errors.push('bitget'); }
+    }
+
+    // 5. Kraken PAXGUSD
+    try {
+      const kRes = await fetchWithTimeout(
+        `https://api.kraken.com/0/public/OHLC?pair=PAXGUSD&interval=${tfObj.kraken}`,
+        4500
+      );
+      if (kRes.ok) {
+        const kJson = await kRes.json();
+        const pairKey = Object.keys(kJson.result || {}).find((k) => k !== 'last');
+        const rows = (kJson.result && kJson.result[pairKey]) || [];
+        if (rows.length >= 30) {
+          state.globalSource = 'Kraken PAXG/USD';
+          return rows.slice(-260).map((r) => ({
+            time: Number(r[0]) * 1000,
+            open: parseFloat(r[1]),
+            high: parseFloat(r[2]),
+            low: parseFloat(r[3]),
+            close: parseFloat(r[4]),
+            volume: parseFloat(r[6])
+          }));
+        }
+      }
+    } catch (e) { errors.push('kraken'); }
+
+    // 6. Final Thailand-Safe Fallback: Google Apps Script Yahoo Finance COMEX GC=F (never blocked!)
+    try {
+      const gasCandles = await fetchCandlesFromAppsScript(tfObj);
+      if (gasCandles && gasCandles.length >= 30) {
+        return gasCandles;
+      }
+    } catch (e) { errors.push('apps-script'); }
+
+    throw new Error(`ไม่สามารถดึงกราฟทองได้ (${errors.join(', ')})`);
   }
 
   async function fetchFxUsdThb() {
     try {
-      const res = await fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=THB');
+      const res = await fetchWithTimeout('https://api.frankfurter.dev/v1/latest?from=USD&to=THB', 4500);
       if (res.ok) {
         const json = await res.json();
         if (json.rates && json.rates.THB) {
@@ -504,7 +643,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     } catch {}
     // Fallback via Apps Script
     try {
-      const res = await fetch(`${state.appsScriptUrl}?action=fx_rates`);
+      const res = await fetchWithTimeout(`${state.appsScriptUrl}?action=fx_rates`, 6000);
       if (res.ok) {
         const json = await res.json();
         if (json.rates && json.rates.USD) {
@@ -516,7 +655,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
   async function fetchThaiGold() {
     try {
-      const res = await fetch('https://api.chnwt.dev/thai-gold-api/latest');
+      const res = await fetchWithTimeout('https://api.chnwt.dev/thai-gold-api/latest', 5000);
       if (res.ok) {
         const json = await res.json();
         if (json.status === 'success' && json.response) {
@@ -531,9 +670,22 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     statusText.textContent = 'กำลังอัปเดต...';
 
     try {
-      await Promise.all([fetchFxUsdThb(), fetchThaiGold()]);
+      // Load FX & Thai Gold in parallel WITHOUT blocking the primary chart candles!
+      const metaPromise = Promise.all([fetchFxUsdThb(), fetchThaiGold()]).then(() => {
+        renderPrices();
+        if (state.candlesByTf[state.activeTf]) {
+          state.analysisByTf[state.activeTf] = analyzeGoldHunter(
+            state.candlesByTf[state.activeTf],
+            state.rules,
+            state.position,
+            state.fxUsdThb
+          );
+          renderVerdictAndPlan();
+          renderCharts();
+          renderPositionSummary();
+        }
+      });
 
-      // Fetch active TF first for instant chart rendering, then scan remaining TFs in parallel
       const activeTfObj = TIMEFRAMES.find((t) => t.id === state.activeTf) || TIMEFRAMES[4];
       const activeCandles = await fetchCandlesForTf(activeTfObj);
       state.candlesByTf[activeTfObj.id] = activeCandles;
@@ -548,6 +700,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       renderVerdictAndPlan();
       renderCharts();
       renderPositionSummary();
+
+      await metaPromise;
 
       // Scan all other timeframes in background
       await Promise.all(
@@ -569,6 +723,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       if (showToastOnDone) showToast('อัปเดตราคาทองโลก & ทองไทยเรียบร้อย', 'success');
     } catch (err) {
       statusText.textContent = 'เชื่อมต่อขัดข้อง';
+      const ohlcEl = document.getElementById('hoverOhlc');
+      if (ohlcEl) ohlcEl.textContent = `⚠️ ${err.message} — กดปุ่ม ↻ รีเฟรช เพื่อลองใหม่`;
       showToast(`ดึงข้อมูลไม่สำเร็จ: ${err.message}`, 'error');
     }
   }
@@ -792,7 +948,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     // 1. Price Candlestick Chart
     const priceCanvas = document.getElementById('priceChart');
     const priceH = state.isFullscreen
-      ? Math.max(340, window.innerHeight - (state.showSubcharts ? 420 : 210))
+      ? Math.max(240, window.innerHeight - (state.showSubcharts ? 450 : 210))
       : state.viewMode === 'mobile'
         ? 310
         : 380;
