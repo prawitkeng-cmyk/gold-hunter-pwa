@@ -358,12 +358,20 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     position: 'gold_hunter_position_v1',
     appsScriptUrl: 'gold_hunter_gas_url_v1',
     alertLog: 'gold_hunter_log_v1',
-    sound: 'gold_hunter_sound_v1'
+    sound: 'gold_hunter_sound_v1',
+    viewMode: 'gold_hunter_view_mode_v1'
   };
 
   const state = {
     activeTf: '4h',
     unit: 'USD', // USD | THB
+    chartMode: 'hunter', // hunter | tv
+    viewMode: localStorage.getItem(STORAGE_KEYS.viewMode) || (window.innerWidth <= 720 ? 'mobile' : 'desktop'),
+    visibleCount: 80,
+    panOffset: 0, // 0 = latest candle on right
+    isDragging: false,
+    dragStartX: 0,
+    dragStartOffset: 0,
     fxUsdThb: 34.0,
     globalSource: 'Binance PAXG',
     thaiGold: null,
@@ -695,12 +703,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     document.getElementById('currMacdVal').textContent = `MACD: ${a.macdObj.currMacd.toFixed(2)} | Sig: ${a.macdObj.currSignal.toFixed(2)}`;
   }
 
-  /* ---- Interactive HiDPI Canvas Charts ---- */
+  /* ---- Interactive HiDPI Canvas Charts (Pan + Zoom + ResizeObserver) ---- */
 
   function setupCanvas(canvas) {
     const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(300, Math.floor(rect.width));
+    const parent = canvas.parentElement;
+    const rawW = parent ? parent.clientWidth : canvas.getBoundingClientRect().width;
+    const w = Math.max(240, Math.floor(rawW));
     const h = parseInt(canvas.getAttribute('height'), 10) || 260;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
@@ -709,37 +718,73 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     return { ctx, w, h };
   }
 
+  function getVisibleWindow(candles) {
+    const total = candles.length;
+    const count = Math.max(20, Math.min(total, state.visibleCount));
+    const maxOffset = Math.max(0, total - count);
+    state.panOffset = Math.max(0, Math.min(maxOffset, Math.round(state.panOffset)));
+    const endIdx = total - state.panOffset;
+    const startIdx = Math.max(0, endIdx - count);
+    return { startIdx, endIdx, count: endIdx - startIdx };
+  }
+
+  function updateOhlcReadout(absIdx) {
+    const ohlcEl = document.getElementById('hoverOhlc');
+    const candles = state.candlesByTf[state.activeTf];
+    const a = state.analysisByTf[state.activeTf];
+    if (!ohlcEl || !candles || !a || !candles.length) return;
+    const idx = Math.max(0, Math.min(candles.length - 1, absIdx != null ? absIdx : candles.length - 1));
+    const c = candles[idx];
+    const dt = new Date(c.time).toLocaleString('th-TH', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    ohlcEl.textContent = `${dt} | O: ${fmtDisplayPrice(c.open)}  H: ${fmtDisplayPrice(c.high)}  L: ${fmtDisplayPrice(c.low)}  C: ${fmtDisplayPrice(c.close)} | EMA200: ${fmtDisplayPrice(a.ema200Series[idx])} | RSI: ${a.rsiSeries[idx].toFixed(1)}`;
+  }
+
   function renderCharts() {
+    if (state.chartMode === 'tv') {
+      renderTradingViewWidget();
+      return;
+    }
     const candles = state.candlesByTf[state.activeTf];
     const a = state.analysisByTf[state.activeTf];
     if (!candles || !a) return;
 
-    const visibleCount = Math.min(90, candles.length);
-    const startIdx = candles.length - visibleCount;
-    const slice = candles.slice(startIdx);
-    const ema200Slice = a.ema200Series.slice(startIdx);
-    const ema50Slice = a.ema50Series.slice(startIdx);
-    const rsiSlice = a.rsiSeries.slice(startIdx);
-    const macdSlice = a.macdObj.macd.slice(startIdx);
-    const sigSlice = a.macdObj.signal.slice(startIdx);
-    const histSlice = a.macdObj.hist.slice(startIdx);
+    const { startIdx, endIdx, count: visibleCount } = getVisibleWindow(candles);
+    const slice = candles.slice(startIdx, endIdx);
+    const ema200Slice = a.ema200Series.slice(startIdx, endIdx);
+    const ema50Slice = a.ema50Series.slice(startIdx, endIdx);
+    const rsiSlice = a.rsiSeries.slice(startIdx, endIdx);
+    const macdSlice = a.macdObj.macd.slice(startIdx, endIdx);
+    const sigSlice = a.macdObj.signal.slice(startIdx, endIdx);
+    const histSlice = a.macdObj.hist.slice(startIdx, endIdx);
+
+    if (state.hoverIdx == null) {
+      updateOhlcReadout(endIdx - 1);
+    }
 
     const conv = (v) => (state.unit === 'THB' ? usdToThaiGoldBaht(v, state.fxUsdThb) : v);
 
     // 1. Price Candlestick Chart
     const priceCanvas = document.getElementById('priceChart');
     const { ctx, w, h } = setupCanvas(priceCanvas);
-    const pad = { top: 18, right: 68, bottom: 24, left: 10 };
-    const plotW = w - pad.left - pad.right;
+    const rightPad = w < 420 ? 54 : 66;
+    const pad = { top: 18, right: rightPad, bottom: 22, left: 8 };
+    const plotW = Math.max(100, w - pad.left - pad.right);
     const plotH = h - pad.top - pad.bottom;
 
     const allPrices = [];
     slice.forEach((c, i) => {
       allPrices.push(conv(c.high), conv(c.low), conv(ema200Slice[i]), conv(ema50Slice[i]));
     });
-    allPrices.push(conv(a.plan.tp1Usd), conv(a.plan.slUsd));
-    if (state.rules.manualBuyUsd) allPrices.push(conv(state.rules.manualBuyUsd));
-    if (state.rules.manualSellUsd) allPrices.push(conv(state.rules.manualSellUsd));
+    if (state.panOffset === 0) {
+      allPrices.push(conv(a.plan.tp1Usd), conv(a.plan.slUsd));
+      if (state.rules.manualBuyUsd) allPrices.push(conv(state.rules.manualBuyUsd));
+      if (state.rules.manualSellUsd) allPrices.push(conv(state.rules.manualSellUsd));
+    }
 
     let minP = Math.min(...allPrices);
     let maxP = Math.max(...allPrices);
@@ -748,7 +793,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     maxP += rangeP * 0.06;
 
     const yOf = (val) => pad.top + ((maxP - val) / (maxP - minP)) * plotH;
-    const stepX = plotW / visibleCount;
+    const stepX = plotW / Math.max(1, visibleCount);
     const xOf = (i) => pad.left + i * stepX + stepX / 2;
 
     ctx.clearRect(0, 0, w, h);
@@ -756,7 +801,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     // Gridlines & Y-axis labels
     ctx.strokeStyle = 'rgba(255,255,255,0.06)';
     ctx.fillStyle = '#8b95a5';
-    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.font = `${w < 420 ? 10 : 11}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'left';
     for (let g = 0; g <= 4; g++) {
       const y = pad.top + (plotH / 4) * g;
@@ -766,7 +811,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       ctx.lineTo(w - pad.right, y);
       ctx.stroke();
       const lbl = state.unit === 'THB' ? Math.round(val).toLocaleString('th-TH') : val.toFixed(1);
-      ctx.fillText(lbl, w - pad.right + 6, y + 4);
+      ctx.fillText(lbl, w - pad.right + 5, y + 4);
     }
 
     // Horizontal Plan Lines (TP1 / SL / Manual Buy/Sell)
@@ -793,7 +838,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     if (state.rules.manualSellUsd) drawHLine(state.rules.manualSellUsd, '#fb7185', `SELL ${fmtDisplayPrice(state.rules.manualSellUsd)}`);
 
     // Candlesticks
-    const bodyW = Math.max(2, stepX * 0.62);
+    const bodyW = Math.max(2, stepX * 0.64);
     slice.forEach((c, i) => {
       const x = xOf(i);
       const o = yOf(conv(c.open));
@@ -832,11 +877,25 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     drawLine(ema50Slice, '#38bdf8', 1.4);
     drawLine(ema200Slice, '#f5b731', 2.0);
 
+    // X-axis time ticks
+    ctx.fillStyle = '#667085';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    const tickCount = w < 420 ? 3 : 5;
+    for (let t = 0; t < tickCount; t++) {
+      const idx = Math.min(slice.length - 1, Math.floor((t / Math.max(1, tickCount - 1)) * (slice.length - 1)));
+      const c = slice[idx];
+      if (!c) continue;
+      const d = new Date(c.time);
+      const lbl = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      ctx.fillText(lbl, Math.max(pad.left + 32, Math.min(w - pad.right - 32, xOf(idx))), h - 6);
+    }
+
     // Hover crosshair
     if (state.hoverIdx != null && state.hoverIdx >= 0 && state.hoverIdx < slice.length) {
       const hx = xOf(state.hoverIdx);
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.5)';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.moveTo(hx, pad.top);
@@ -851,12 +910,11 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const rCtx = rCtxObj.ctx;
     const rw = rCtxObj.w;
     const rh = rCtxObj.h;
-    const rPad = { top: 8, right: 68, bottom: 10, left: 10 };
+    const rPad = { top: 8, right: rightPad, bottom: 10, left: 8 };
     const rPlotH = rh - rPad.top - rPad.bottom;
     const rY = (v) => rPad.top + ((100 - v) / 100) * rPlotH;
 
     rCtx.clearRect(0, 0, rw, rh);
-    // Buy zone shading
     rCtx.fillStyle = 'rgba(16, 185, 129, 0.12)';
     rCtx.fillRect(
       rPad.left,
@@ -864,7 +922,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       rw - rPad.left - rPad.right,
       rY(state.rules.rsiBuyMin) - rY(state.rules.rsiBuyMax)
     );
-    // Sell zone shading
     rCtx.fillStyle = 'rgba(239, 68, 68, 0.12)';
     rCtx.fillRect(rPad.left, rY(100), rw - rPad.left - rPad.right, rY(state.rules.rsiSellMin) - rY(100));
 
@@ -877,7 +934,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       rCtx.stroke();
       rCtx.fillStyle = '#8b95a5';
       rCtx.font = '10px "JetBrains Mono", monospace';
-      rCtx.fillText(String(lvl), rw - rPad.right + 6, y + 3);
+      rCtx.textAlign = 'left';
+      rCtx.fillText(String(lvl), rw - rPad.right + 5, y + 3);
     });
 
     rCtx.strokeStyle = '#c084fc';
@@ -897,7 +955,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const mCtx = mCtxObj.ctx;
     const mw = mCtxObj.w;
     const mh = mCtxObj.h;
-    const mPad = { top: 10, right: 68, bottom: 10, left: 10 };
+    const mPad = { top: 10, right: rightPad, bottom: 10, left: 8 };
     const mPlotH = mh - mPad.top - mPad.bottom;
     const maxAbsM = Math.max(
       0.5,
@@ -938,39 +996,167 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     drawMLine(sigSlice, '#f59e0b');
   }
 
-  function bindChartHover() {
+  function renderTradingViewWidget() {
+    const mount = document.getElementById('tvWidgetMount');
+    if (!mount) return;
+    const tvIntervals = { '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' };
+    const interval = tvIntervals[state.activeTf] || '240';
+    const key = `OANDA:XAUUSD_${interval}`;
+    if (mount.dataset.tvKey === key) return;
+    mount.dataset.tvKey = key;
+
+    const config = {
+      autosize: true,
+      symbol: 'OANDA:XAUUSD',
+      interval,
+      timezone: 'Asia/Bangkok',
+      theme: 'dark',
+      style: '1',
+      locale: 'th_TH',
+      allow_symbol_change: true,
+      studies: ['STD;EMA', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    };
+    mount.innerHTML = '';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'tradingview-widget-container';
+    wrapper.style.height = '100%';
+    wrapper.style.width = '100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.height = '100%';
+    inner.style.width = '100%';
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify(config);
+    wrapper.appendChild(inner);
+    wrapper.appendChild(script);
+    mount.appendChild(wrapper);
+  }
+
+  function zoomChart(factor) {
+    const candles = state.candlesByTf[state.activeTf];
+    if (!candles) return;
+    state.visibleCount = Math.max(20, Math.min(candles.length, Math.round(state.visibleCount * factor)));
+    state.hoverIdx = null;
+    renderCharts();
+  }
+
+  function panChart(deltaCandles) {
+    const candles = state.candlesByTf[state.activeTf];
+    if (!candles) return;
+    state.panOffset += deltaCandles;
+    state.hoverIdx = null;
+    renderCharts();
+  }
+
+  function resetChartView() {
+    state.visibleCount = 80;
+    state.panOffset = 0;
+    state.hoverIdx = null;
+    renderCharts();
+  }
+
+  function bindChartInteractions() {
     const canvas = document.getElementById('priceChart');
-    const ohlcEl = document.getElementById('hoverOhlc');
-    const handleMove = (clientX) => {
+    const wrap = document.getElementById('priceChartWrap');
+
+    const inspectAt = (clientX) => {
       const candles = state.candlesByTf[state.activeTf];
-      const a = state.analysisByTf[state.activeTf];
-      if (!candles || !a) return;
+      if (!candles || !candles.length) return;
       const rect = canvas.getBoundingClientRect();
-      const visibleCount = Math.min(90, candles.length);
-      const startIdx = candles.length - visibleCount;
-      const plotW = rect.width - 78;
-      const relX = clientX - rect.left - 10;
-      const idx = Math.max(0, Math.min(visibleCount - 1, Math.floor((relX / plotW) * visibleCount)));
+      const { startIdx, count } = getVisibleWindow(candles);
+      const rightPad = rect.width < 420 ? 54 : 66;
+      const plotW = Math.max(100, rect.width - rightPad - 8);
+      const relX = clientX - rect.left - 8;
+      const idx = Math.max(0, Math.min(count - 1, Math.floor((relX / plotW) * count)));
       state.hoverIdx = idx;
-      const c = candles[startIdx + idx];
-      const dt = new Date(c.time).toLocaleString('th-TH', {
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-      ohlcEl.textContent = `${dt} | O: ${fmtDisplayPrice(c.open)}  H: ${fmtDisplayPrice(c.high)}  L: ${fmtDisplayPrice(c.low)}  C: ${fmtDisplayPrice(c.close)}  | EMA200: ${fmtDisplayPrice(a.ema200Series[startIdx + idx])}  | RSI: ${a.rsiSeries[startIdx + idx].toFixed(1)}`;
+      updateOhlcReadout(startIdx + idx);
       renderCharts();
     };
 
-    canvas.addEventListener('mousemove', (e) => handleMove(e.clientX));
-    canvas.addEventListener('touchmove', (e) => {
-      if (e.touches[0]) handleMove(e.touches[0].clientX);
-    }, { passive: true });
-    canvas.addEventListener('mouseleave', () => {
-      state.hoverIdx = null;
-      renderCharts();
+    // Mouse Drag (Pan) & Hover (Crosshair)
+    canvas.addEventListener('mousedown', (e) => {
+      state.isDragging = true;
+      state.dragStartX = e.clientX;
+      state.dragStartOffset = state.panOffset;
     });
+    window.addEventListener('mouseup', () => {
+      state.isDragging = false;
+    });
+    canvas.addEventListener('mousemove', (e) => {
+      if (state.isDragging) {
+        const rect = canvas.getBoundingClientRect();
+        const pxPerBar = Math.max(3, (rect.width - 70) / state.visibleCount);
+        const dx = e.clientX - state.dragStartX;
+        state.panOffset = state.dragStartOffset + Math.round(dx / pxPerBar);
+        state.hoverIdx = null;
+        renderCharts();
+      } else {
+        inspectAt(e.clientX);
+      }
+    });
+    canvas.addEventListener('mouseleave', () => {
+      if (!state.isDragging) {
+        state.hoverIdx = null;
+        renderCharts();
+      }
+    });
+
+    // Mouse Wheel Zoom
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        zoomChart(e.deltaY > 0 ? 1.18 : 0.84);
+      },
+      { passive: false }
+    );
+
+    // Touch Swipe (Pan) & Tap (Inspect)
+    canvas.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1) {
+          state.isDragging = true;
+          state.dragStartX = e.touches[0].clientX;
+          state.dragStartOffset = state.panOffset;
+          inspectAt(e.touches[0].clientX);
+        }
+      },
+      { passive: true }
+    );
+    canvas.addEventListener(
+      'touchmove',
+      (e) => {
+        if (state.isDragging && e.touches.length === 1) {
+          const rect = canvas.getBoundingClientRect();
+          const pxPerBar = Math.max(3, (rect.width - 60) / state.visibleCount);
+          const dx = e.touches[0].clientX - state.dragStartX;
+          if (Math.abs(dx) > 6) {
+            state.panOffset = state.dragStartOffset + Math.round(dx / pxPerBar);
+            state.hoverIdx = null;
+            renderCharts();
+          } else {
+            inspectAt(e.touches[0].clientX);
+          }
+        }
+      },
+      { passive: true }
+    );
+    canvas.addEventListener('touchend', () => {
+      state.isDragging = false;
+    });
+
+    // ResizeObserver ensures canvases always fit container on window resize or Mobile/Desktop switch
+    if (typeof ResizeObserver !== 'undefined' && wrap) {
+      const ro = new ResizeObserver(() => {
+        window.requestAnimationFrame(() => renderCharts());
+      });
+      ro.observe(wrap);
+    }
   }
 
   /* ---- Alerts & Position Tracking ---- */
@@ -1145,6 +1331,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
   function selectTimeframe(tfId) {
     state.activeTf = tfId;
+    state.panOffset = 0;
+    state.hoverIdx = null;
     document.querySelectorAll('.tf-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tf === tfId);
     });
@@ -1156,6 +1344,35 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     } else {
       refreshAllData(false);
     }
+  }
+
+  function applyViewMode(mode) {
+    state.viewMode = mode === 'mobile' ? 'mobile' : 'desktop';
+    localStorage.setItem(STORAGE_KEYS.viewMode, state.viewMode);
+    document.body.classList.toggle('view-mobile', state.viewMode === 'mobile');
+    document.body.classList.toggle('view-desktop', state.viewMode === 'desktop');
+
+    const btn = document.getElementById('btnViewMode');
+    const icon = document.getElementById('viewModeIcon');
+    const label = document.getElementById('viewModeLabel');
+    if (btn && icon && label) {
+      const isMob = state.viewMode === 'mobile';
+      btn.classList.toggle('is-mobile-active', isMob);
+      icon.textContent = isMob ? '💻' : '📱';
+      label.textContent = isMob ? 'สลับโหมดคอม' : 'โหมดมือถือ';
+    }
+    window.requestAnimationFrame(() => renderCharts());
+  }
+
+  function setChartMode(mode) {
+    state.chartMode = mode === 'tv' ? 'tv' : 'hunter';
+    const isTv = state.chartMode === 'tv';
+    document.getElementById('btnChartHunter').classList.toggle('active', !isTv);
+    document.getElementById('btnChartTV').classList.toggle('active', isTv);
+    document.getElementById('hunterChartContainer').hidden = isTv;
+    document.getElementById('tvChartContainer').hidden = !isTv;
+    document.getElementById('zoomControls').style.display = isTv ? 'none' : 'inline-flex';
+    renderCharts();
   }
 
   function populateRulesForm() {
@@ -1234,9 +1451,28 @@ const LINE_USER_ID = '';              // <-- ใส่ LINE User ID ของค
   }
 
   function init() {
+    applyViewMode(state.viewMode);
     populateRulesForm();
     renderAlertLog();
-    bindChartHover();
+    bindChartInteractions();
+
+    // Mobile / Desktop View Mode toggle
+    document.getElementById('btnViewMode').addEventListener('click', () => {
+      const next = state.viewMode === 'mobile' ? 'desktop' : 'mobile';
+      applyViewMode(next);
+      showToast(next === 'mobile' ? 'สลับเป็นโหมดมือถือแล้ว 📱' : 'สลับเป็นโหมดคอมพิวเตอร์แล้ว 💻', 'info');
+    });
+
+    // Chart Mode toggle (Hunter 3-Stage vs TradingView)
+    document.getElementById('btnChartHunter').addEventListener('click', () => setChartMode('hunter'));
+    document.getElementById('btnChartTV').addEventListener('click', () => setChartMode('tv'));
+
+    // Chart Pan & Zoom buttons
+    document.getElementById('btnZoomIn').addEventListener('click', () => zoomChart(0.75));
+    document.getElementById('btnZoomOut').addEventListener('click', () => zoomChart(1.33));
+    document.getElementById('btnPanLeft').addEventListener('click', () => panChart(15));
+    document.getElementById('btnPanRight').addEventListener('click', () => panChart(-15));
+    document.getElementById('btnZoomReset').addEventListener('click', () => resetChartView());
 
     // Timeframe buttons
     document.querySelectorAll('.tf-tab').forEach((btn) => {
