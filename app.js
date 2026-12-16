@@ -367,11 +367,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     unit: 'USD', // USD | THB
     chartMode: 'hunter', // hunter | tv
     viewMode: localStorage.getItem(STORAGE_KEYS.viewMode) || (window.innerWidth <= 720 ? 'mobile' : 'desktop'),
-    visibleCount: 80,
+    isFullscreen: false,
+    showSubcharts: true,
+    visibleCount: 55,
     panOffset: 0, // 0 = latest candle on right
     isDragging: false,
     dragStartX: 0,
     dragStartOffset: 0,
+    pinchStartDist: 0,
+    pinchStartCount: 55,
     fxUsdThb: 34.0,
     globalSource: 'Binance PAXG',
     thaiGold: null,
@@ -705,12 +709,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
   /* ---- Interactive HiDPI Canvas Charts (Pan + Zoom + ResizeObserver) ---- */
 
-  function setupCanvas(canvas) {
+  function setupCanvas(canvas, customHeight = null) {
     const dpr = window.devicePixelRatio || 1;
     const parent = canvas.parentElement;
     const rawW = parent ? parent.clientWidth : canvas.getBoundingClientRect().width;
     const w = Math.max(240, Math.floor(rawW));
-    const h = parseInt(canvas.getAttribute('height'), 10) || 260;
+    const h = customHeight || parseInt(canvas.getAttribute('height'), 10) || 260;
+    canvas.style.height = `${h}px`;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     const ctx = canvas.getContext('2d');
@@ -720,12 +725,18 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
   function getVisibleWindow(candles) {
     const total = candles.length;
-    const count = Math.max(20, Math.min(total, state.visibleCount));
+    const count = Math.max(18, Math.min(total, state.visibleCount));
     const maxOffset = Math.max(0, total - count);
     state.panOffset = Math.max(0, Math.min(maxOffset, Math.round(state.panOffset)));
     const endIdx = total - state.panOffset;
     const startIdx = Math.max(0, endIdx - count);
     return { startIdx, endIdx, count: endIdx - startIdx };
+  }
+
+  function updateZoomBadge(count) {
+    const badge = document.getElementById('zoomStatusBadge');
+    if (!badge) return;
+    badge.textContent = state.panOffset > 0 ? `แสดง ${count} แท่ง (ย้อนหลัง -${state.panOffset})` : `แสดง ${count} แท่งล่าสุด`;
   }
 
   function updateOhlcReadout(absIdx) {
@@ -741,7 +752,16 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       hour: '2-digit',
       minute: '2-digit'
     });
-    ohlcEl.textContent = `${dt} | O: ${fmtDisplayPrice(c.open)}  H: ${fmtDisplayPrice(c.high)}  L: ${fmtDisplayPrice(c.low)}  C: ${fmtDisplayPrice(c.close)} | EMA200: ${fmtDisplayPrice(a.ema200Series[idx])} | RSI: ${a.rsiSeries[idx].toFixed(1)}`;
+    const cls = c.close >= c.open ? 'ohlc-up' : 'ohlc-down';
+    ohlcEl.innerHTML = `
+      <span class="ohlc-chip">🕒 <strong>${dt}</strong></span>
+      <span class="ohlc-chip"><b>เปิด</b> ${fmtDisplayPrice(c.open)}</span>
+      <span class="ohlc-chip"><b>สูง</b> <span class="ohlc-up">${fmtDisplayPrice(c.high)}</span></span>
+      <span class="ohlc-chip"><b>ต่ำ</b> <span class="ohlc-down">${fmtDisplayPrice(c.low)}</span></span>
+      <span class="ohlc-chip"><b>ปิด</b> <strong class="${cls}">${fmtDisplayPrice(c.close)}</strong></span>
+      <span class="ohlc-chip"><b>EMA200</b> <span class="ohlc-gold">${fmtDisplayPrice(a.ema200Series[idx])}</span></span>
+      <span class="ohlc-chip"><b>RSI</b> ${a.rsiSeries[idx].toFixed(1)}</span>
+    `;
   }
 
   function renderCharts() {
@@ -754,6 +774,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     if (!candles || !a) return;
 
     const { startIdx, endIdx, count: visibleCount } = getVisibleWindow(candles);
+    updateZoomBadge(visibleCount);
     const slice = candles.slice(startIdx, endIdx);
     const ema200Slice = a.ema200Series.slice(startIdx, endIdx);
     const ema50Slice = a.ema50Series.slice(startIdx, endIdx);
@@ -770,9 +791,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     // 1. Price Candlestick Chart
     const priceCanvas = document.getElementById('priceChart');
-    const { ctx, w, h } = setupCanvas(priceCanvas);
-    const rightPad = w < 420 ? 54 : 66;
-    const pad = { top: 18, right: rightPad, bottom: 22, left: 8 };
+    const priceH = state.isFullscreen
+      ? Math.max(340, window.innerHeight - (state.showSubcharts ? 420 : 210))
+      : state.viewMode === 'mobile'
+        ? 310
+        : 380;
+    const { ctx, w, h } = setupCanvas(priceCanvas, priceH);
+    const rightPad = w < 420 ? 58 : 70;
+    const pad = { top: 18, right: rightPad, bottom: 24, left: 8 };
     const plotW = Math.max(100, w - pad.left - pad.right);
     const plotH = h - pad.top - pad.bottom;
 
@@ -889,6 +915,31 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       const d = new Date(c.time);
       const lbl = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       ctx.fillText(lbl, Math.max(pad.left + 32, Math.min(w - pad.right - 32, xOf(idx))), h - 6);
+    }
+
+    // Live Current Price Line + Right-Axis Pill
+    const currY = yOf(conv(a.price));
+    if (currY >= pad.top && currY <= h - pad.bottom) {
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, currY);
+      ctx.lineTo(w - pad.right, currY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const pillText = state.unit === 'THB'
+        ? Math.round(conv(a.price)).toLocaleString('th-TH')
+        : conv(a.price).toFixed(1);
+      ctx.fillStyle = '#f5b731';
+      ctx.fillRect(w - pad.right + 2, currY - 9, rightPad - 4, 18);
+      ctx.fillStyle = '#090b10';
+      ctx.font = `bold ${w < 420 ? 9.5 : 10.5}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'left';
+      ctx.fillText(pillText, w - pad.right + 5, currY + 4);
+      ctx.restore();
     }
 
     // Hover crosshair
@@ -1053,7 +1104,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   }
 
   function resetChartView() {
-    state.visibleCount = 80;
+    state.visibleCount = 55;
     state.panOffset = 0;
     state.hoverIdx = null;
     renderCharts();
@@ -1068,7 +1119,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       if (!candles || !candles.length) return;
       const rect = canvas.getBoundingClientRect();
       const { startIdx, count } = getVisibleWindow(candles);
-      const rightPad = rect.width < 420 ? 54 : 66;
+      const rightPad = rect.width < 420 ? 58 : 70;
       const plotW = Math.max(100, rect.width - rightPad - 8);
       const relX = clientX - rect.left - 8;
       const idx = Math.max(0, Math.min(count - 1, Math.floor((relX / plotW) * count)));
@@ -1076,6 +1127,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       updateOhlcReadout(startIdx + idx);
       renderCharts();
     };
+
+    const touchDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
 
     // Mouse Drag (Pan) & Hover (Crosshair)
     canvas.addEventListener('mousedown', (e) => {
@@ -1115,11 +1168,16 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       { passive: false }
     );
 
-    // Touch Swipe (Pan) & Tap (Inspect)
+    // Touch: 2-Finger Pinch-to-Zoom + 1-Finger Pan & Tap Inspect
     canvas.addEventListener(
       'touchstart',
       (e) => {
-        if (e.touches.length === 1) {
+        if (e.touches.length === 2) {
+          state.isDragging = false;
+          state.pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+          state.pinchStartCount = state.visibleCount;
+        } else if (e.touches.length === 1) {
+          state.pinchStartDist = 0;
           state.isDragging = true;
           state.dragStartX = e.touches[0].clientX;
           state.dragStartOffset = state.panOffset;
@@ -1131,7 +1189,16 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     canvas.addEventListener(
       'touchmove',
       (e) => {
-        if (state.isDragging && e.touches.length === 1) {
+        if (e.touches.length === 2 && state.pinchStartDist > 10) {
+          e.preventDefault();
+          const candles = state.candlesByTf[state.activeTf];
+          if (!candles) return;
+          const dist = touchDist(e.touches[0], e.touches[1]);
+          const scale = state.pinchStartDist / Math.max(10, dist);
+          state.visibleCount = Math.max(18, Math.min(candles.length, Math.round(state.pinchStartCount * scale)));
+          state.hoverIdx = null;
+          renderCharts();
+        } else if (state.isDragging && e.touches.length === 1) {
           const rect = canvas.getBoundingClientRect();
           const pxPerBar = Math.max(3, (rect.width - 60) / state.visibleCount);
           const dx = e.touches[0].clientX - state.dragStartX;
@@ -1144,13 +1211,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           }
         }
       },
-      { passive: true }
+      { passive: false }
     );
     canvas.addEventListener('touchend', () => {
       state.isDragging = false;
+      state.pinchStartDist = 0;
     });
 
-    // ResizeObserver ensures canvases always fit container on window resize or Mobile/Desktop switch
+    // ResizeObserver ensures canvases always fit container on window resize or Mobile/Desktop/Fullscreen switch
     if (typeof ResizeObserver !== 'undefined' && wrap) {
       const ro = new ResizeObserver(() => {
         window.requestAnimationFrame(() => renderCharts());
@@ -1467,11 +1535,40 @@ const LINE_USER_ID = '';              // <-- ใส่ LINE User ID ของค
     document.getElementById('btnChartHunter').addEventListener('click', () => setChartMode('hunter'));
     document.getElementById('btnChartTV').addEventListener('click', () => setChartMode('tv'));
 
+    // Fullscreen Chart toggle
+    const toggleFullscreen = (forceState = null) => {
+      state.isFullscreen = forceState != null ? forceState : !state.isFullscreen;
+      const panel = document.getElementById('secChart');
+      const icon = document.getElementById('fullscreenIcon');
+      const label = document.getElementById('fullscreenLabel');
+      panel.classList.toggle('is-fullscreen', state.isFullscreen);
+      document.body.style.overflow = state.isFullscreen ? 'hidden' : '';
+      if (icon && label) {
+        icon.textContent = state.isFullscreen ? '✕' : '⛶';
+        label.textContent = state.isFullscreen ? 'ย่อกลับ' : 'ขยายเต็มจอ';
+      }
+      window.requestAnimationFrame(() => renderCharts());
+    };
+    document.getElementById('btnFullscreenChart').addEventListener('click', () => toggleFullscreen());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.isFullscreen) toggleFullscreen(false);
+    });
+
+    // RSI / MACD subcharts visibility toggle
+    const chkSub = document.getElementById('chkShowSubcharts');
+    if (chkSub) {
+      chkSub.addEventListener('change', () => {
+        state.showSubcharts = chkSub.checked;
+        document.getElementById('subchartsContainer').hidden = !state.showSubcharts;
+        window.requestAnimationFrame(() => renderCharts());
+      });
+    }
+
     // Chart Pan & Zoom buttons
-    document.getElementById('btnZoomIn').addEventListener('click', () => zoomChart(0.75));
-    document.getElementById('btnZoomOut').addEventListener('click', () => zoomChart(1.33));
-    document.getElementById('btnPanLeft').addEventListener('click', () => panChart(15));
-    document.getElementById('btnPanRight').addEventListener('click', () => panChart(-15));
+    document.getElementById('btnZoomIn').addEventListener('click', () => zoomChart(0.72));
+    document.getElementById('btnZoomOut').addEventListener('click', () => zoomChart(1.38));
+    document.getElementById('btnPanLeft').addEventListener('click', () => panChart(12));
+    document.getElementById('btnPanRight').addEventListener('click', () => panChart(-12));
     document.getElementById('btnZoomReset').addEventListener('click', () => resetChartView());
 
     // Timeframe buttons

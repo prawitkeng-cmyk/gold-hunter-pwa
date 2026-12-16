@@ -128,14 +128,22 @@
               <button class="mode-btn active" id="btnChartHunter" type="button">🎯 กราฟ 3 ด่าน</button>
               <button class="mode-btn" id="btnChartTV" type="button">📈 TradingView</button>
             </div>
-            <div class="zoom-controls" id="zoomControls">
-              <button class="btn btn-ghost btn-xs" id="btnPanLeft" type="button" title="เลื่อนดูย้อนหลัง">◀</button>
-              <button class="btn btn-ghost btn-xs" id="btnZoomOut" type="button" title="ซูมออก">－</button>
-              <button class="btn btn-ghost btn-xs" id="btnZoomIn" type="button" title="ซูมเข้า">＋</button>
-              <button class="btn btn-ghost btn-xs" id="btnPanRight" type="button" title="เลื่อนไปแท่งล่าสุด">▶</button>
-              <button class="btn btn-ghost btn-xs" id="btnZoomReset" type="button" title="รีเซ็ตมุมมองกราฟ">↺</button>
-            </div>
+            <button class="btn btn-gold btn-sm" id="btnFullscreenChart" type="button" title="ขยายกราฟเต็มจอ">
+              <span id="fullscreenIcon">⛶</span> <span id="fullscreenLabel">ขยายเต็มจอ</span>
+            </button>
           </div>
+        </div>
+
+        <!-- Clear Easy-to-Use Chart Action Bar -->
+        <div class="chart-action-bar" id="zoomControls">
+          <div class="zoom-btn-group">
+            <button class="btn btn-outline btn-sm" id="btnZoomIn" type="button">🔍 ซูมเข้า</button>
+            <button class="btn btn-outline btn-sm" id="btnZoomOut" type="button">🔎 ซูมออก</button>
+            <button class="btn btn-ghost btn-sm" id="btnPanLeft" type="button" title="เลื่อนดูย้อนหลัง">◀ ย้อนหลัง</button>
+            <button class="btn btn-ghost btn-sm" id="btnPanRight" type="button" title="เลื่อนไปแท่งล่าสุด">ล่าสุด ▶</button>
+            <button class="btn btn-ghost btn-sm" id="btnZoomReset" type="button">↺ รีเซ็ต</button>
+          </div>
+          <span class="zoom-status mono" id="zoomStatusBadge">แสดง 55 แท่ง</span>
         </div>
 
         <!-- Hunter 3-Stage Interactive Canvas Charts -->
@@ -147,7 +155,10 @@
               <span class="leg"><i class="dot dot-tp"></i>TP1</span>
               <span class="leg"><i class="dot dot-sl"></i>SL</span>
             </div>
-            <span class="chart-hint">ลากซ้าย-ขวาเพื่อเลื่อน • กด +/- หรือเลื่อนลูกกลิ้งเพื่อซูม</span>
+            <label class="subchart-toggle">
+              <input type="checkbox" id="chkShowSubcharts" checked />
+              <span>แสดงกราฟ RSI / MACD</span>
+            </label>
           </div>
 
           <div class="hover-ohlc mono" id="hoverOhlc">
@@ -155,21 +166,24 @@
           </div>
 
           <div class="chart-canvas-wrap" id="priceChartWrap">
-            <canvas id="priceChart" height="330"></canvas>
+            <canvas id="priceChart" height="380"></canvas>
           </div>
-          <div class="subchart-label">
-            <span>RSI (14) — ซื้อ <strong id="lblRsiBuyZone">30–52</strong> • ขาย <strong id="lblRsiSellZone">≥ 70</strong></span>
-            <span class="mono" id="currRsiVal">—</span>
-          </div>
-          <div class="chart-canvas-wrap sub-wrap" id="rsiChartWrap">
-            <canvas id="rsiChart" height="100"></canvas>
-          </div>
-          <div class="subchart-label">
-            <span>MACD (12, 26, 9) — ด่าน 3 ลั่นไกซื้อ/ขาย</span>
-            <span class="mono" id="currMacdVal">—</span>
-          </div>
-          <div class="chart-canvas-wrap sub-wrap" id="macdChartWrap">
-            <canvas id="macdChart" height="110"></canvas>
+
+          <div id="subchartsContainer">
+            <div class="subchart-label">
+              <span>RSI (14) — ซื้อ <strong id="lblRsiBuyZone">30–52</strong> • ขาย <strong id="lblRsiSellZone">≥ 70</strong></span>
+              <span class="mono" id="currRsiVal">—</span>
+            </div>
+            <div class="chart-canvas-wrap sub-wrap" id="rsiChartWrap">
+              <canvas id="rsiChart" height="96"></canvas>
+            </div>
+            <div class="subchart-label">
+              <span>MACD (12, 26, 9) — ด่าน 3 ลั่นไกซื้อ/ขาย</span>
+              <span class="mono" id="currMacdVal">—</span>
+            </div>
+            <div class="chart-canvas-wrap sub-wrap" id="macdChartWrap">
+              <canvas id="macdChart" height="104"></canvas>
+            </div>
           </div>
         </div>
 

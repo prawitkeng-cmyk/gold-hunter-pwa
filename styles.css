@@ -463,13 +463,47 @@ html, body {
 .chart-controls {
   display: flex;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.zoom-btn-group {
+  display: flex;
+  align-items: center;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-.zoom-controls {
+.zoom-status {
+  font-size: 0.74rem;
+  color: var(--gold-bright);
+  background: var(--gold-bg);
+  border: 1px solid var(--border-gold);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.subchart-toggle {
   display: inline-flex;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  cursor: pointer;
 }
 
 .chart-legend-row {
@@ -485,14 +519,9 @@ html, body {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
   flex-wrap: wrap;
-}
-
-.chart-hint {
-  font-size: 0.72rem;
-  color: var(--text-dim);
 }
 
 .leg { display: inline-flex; align-items: center; gap: 5px; }
@@ -503,17 +532,32 @@ html, body {
 .dot-sl { background: #ef4444; }
 
 .hover-ohlc {
-  font-size: 0.74rem;
-  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: #e2e8f0;
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   margin-bottom: 8px;
-  white-space: normal;
-  word-break: break-word;
-  line-height: 1.45;
+  line-height: 1.4;
 }
+
+.ohlc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.ohlc-chip b { color: var(--text-muted); font-weight: 500; }
+.ohlc-up { color: #34d399; }
+.ohlc-down { color: #f87171; }
+.ohlc-gold { color: var(--gold-bright); }
 
 .chart-canvas-wrap {
   width: 100%;
@@ -523,7 +567,7 @@ html, body {
   border-radius: 10px;
   overflow: hidden;
   position: relative;
-  touch-action: pan-y;
+  touch-action: none;
 }
 
 .chart-canvas-wrap canvas {
@@ -533,6 +577,23 @@ html, body {
 }
 .chart-canvas-wrap canvas:active {
   cursor: grabbing;
+}
+
+/* Fullscreen Chart Mode */
+.chart-panel.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  border-radius: 0;
+  border: none;
+  background: var(--bg);
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.chart-panel.is-fullscreen .tv-chart-wrap {
+  height: calc(100vh - 110px);
 }
 
 .subchart-label {

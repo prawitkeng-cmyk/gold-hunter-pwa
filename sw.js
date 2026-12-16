@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gold-hunter-v2';
+const CACHE_NAME = 'gold-hunter-v3';
 const STATIC_ASSETS = [
   './',
   './index.html',
