@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gold Hunter — ระบบจับจังหวะเทรดทองคำ สูตร 3 ด่าน (โลก + ไทย 96.5%)</title>
+  <meta name="description" content="เว็บแอปจับจังหวะซื้อ-ขายทองคำโลก (XAU/USD) และทองคำแท่งไทย 96.5% ด้วยสูตร 3 ด่าน (EMA 200 • RSI 14 • MACD) พร้อมแจ้งเตือน LINE OA อัตโนมัติ 24 ชม." />
+  <meta name="theme-color" content="#0F131C" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <img src="./icon.svg" alt="Gold Hunter" />
+        </div>
+        <div>
+          <div class="brand-title">Gold Hunter <span class="badge-gold">3 ด่าน</span></div>
+          <div class="brand-sub">เทรดทองคำโลก (XAU/USD) &amp; ทองไทย 96.5% • แจ้งเตือน LINE OA 24 ชม.</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="live-pill" id="liveStatusPill" title="อัปเดตอัตโนมัติทุก 30 วินาที">
+          <span class="pulse-dot"></span>
+          <span id="liveStatusText">กำลังโหลด...</span>
+        </div>
+        <button class="btn btn-ghost" id="btnSoundToggle" type="button" title="เปิด/ปิดเสียงเตือนบนหน้าเว็บ">
+          <span id="soundIcon">🔔</span> <span class="hide-sm">เสียงเตือน</span>
+        </button>
+        <button class="btn btn-ghost" id="btnRefresh" type="button" title="รีเฟรชข้อมูลทันที">
+          ↻ <span class="hide-sm">รีเฟรช</span>
+        </button>
+        <button class="btn btn-gold" id="btnOpenLineModal" type="button">
+          💬 LINE OA / ตั้งค่า
+        </button>
+      </div>
+    </header>
+
+    <!-- Dual Price Strip: Global Gold + Thai Gold 96.5% -->
+    <section class="price-grid" aria-label="ราคาทองคำเรียลไทม์">
+      <article class="card price-card price-card-global">
+        <div class="card-head">
+          <div class="card-label">🌍 ทองคำโลก (XAU / USD Spot)</div>
+          <span class="source-tag" id="globalSourceTag">Binance PAXG</span>
+        </div>
+        <div class="price-main-row">
+          <div class="price-value mono" id="xauPrice">—</div>
+          <div class="price-change mono" id="xauChange">—</div>
+        </div>
+        <div class="price-meta">
+          <span>24H High: <strong class="mono" id="xauHigh">—</strong></span>
+          <span>24H Low: <strong class="mono" id="xauLow">—</strong></span>
+          <span>USD/THB: <strong class="mono" id="fxUsdThb">—</strong></span>
+        </div>
+      </article>
+
+      <article class="card price-card price-card-thai">
+        <div class="card-head">
+          <div class="card-label">🇹🇭 ทองคำแท่งไทย 96.5% (สมาคมฯ)</div>
+          <span class="source-tag" id="thaiUpdateRound">กำลังดึงข้อมูล...</span>
+        </div>
+        <div class="thai-prices-row">
+          <div class="thai-price-box">
+            <span class="sub-label">รับซื้อ (บาท)</span>
+            <strong class="mono thai-num" id="thaiBarBuy">—</strong>
+          </div>
+          <div class="thai-price-box">
+            <span class="sub-label">ขายออก (บาท)</span>
+            <strong class="mono thai-num gold-text" id="thaiBarSell">—</strong>
+          </div>
+          <div class="thai-price-box">
+            <span class="sub-label">Spot เทียบไทย (ประมาณ)</span>
+            <strong class="mono thai-num muted-num" id="thaiSpotEst">—</strong>
+          </div>
+        </div>
+        <div class="price-meta">
+          <span>รูปพรรณ รับซื้อ: <strong class="mono" id="thaiOrnBuy">—</strong></span>
+          <span>ขายออก: <strong class="mono" id="thaiOrnSell">—</strong></span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Multi-Timeframe Scanner Bar -->
+    <section class="card mtf-bar" aria-label="สแกนทุกช่วงเวลาพร้อมกัน">
+      <div class="mtf-header">
+        <div>
+          <h2 class="section-title">📡 สแกนสัญญาณทุก Timeframe (คลิกเพื่อดูกราฟ)</h2>
+          <p class="section-sub">รองรับครบทุกสไตล์นักเทรด — ตั้งแต่ Scalp 5 นาที จนถึงรอบใหญ่รายวัน/รายสัปดาห์</p>
+        </div>
+        <div class="unit-toggle" role="group" aria-label="สลับหน่วยราคาบนกราฟ">
+          <button class="unit-btn active" data-unit="USD" type="button">USD / oz</button>
+          <button class="unit-btn" data-unit="THB" type="button">THB / บาททอง</button>
+        </div>
+      </div>
+      <div class="mtf-grid" id="mtfGrid">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- Main Workspace: Chart + 3-Stage Signal & Trade Plan -->
+    <main class="main-grid">
+      <!-- Left: Interactive Candlestick + RSI + MACD Chart -->
+      <section class="card chart-panel">
+        <div class="chart-toolbar">
+          <div class="tf-tabs" id="tfTabs" role="tablist" aria-label="เลือก Timeframe">
+            <button class="tf-tab" data-tf="5m" type="button">5m</button>
+            <button class="tf-tab" data-tf="15m" type="button">15m</button>
+            <button class="tf-tab" data-tf="30m" type="button">30m</button>
+            <button class="tf-tab" data-tf="1h" type="button">1H</button>
+            <button class="tf-tab active" data-tf="4h" type="button">4H</button>
+            <button class="tf-tab" data-tf="1d" type="button">1D</button>
+            <button class="tf-tab" data-tf="1w" type="button">1W</button>
+          </div>
+          <div class="chart-legend">
+            <span class="leg"><i class="dot dot-ema200"></i>EMA 200</span>
+            <span class="leg"><i class="dot dot-ema50"></i>EMA 50</span>
+            <span class="leg"><i class="dot dot-tp"></i>TP</span>
+            <span class="leg"><i class="dot dot-sl"></i>SL</span>
+          </div>
+        </div>
+
+        <div class="hover-ohlc mono" id="hoverOhlc">
+          เลื่อนเมาส์หรือแตะบนกราฟเพื่อดูราคา Open / High / Low / Close
+        </div>
+
+        <div class="chart-canvas-wrap">
+          <canvas id="priceChart" height="330"></canvas>
+        </div>
+        <div class="subchart-label">
+          <span>RSI (14) — โซนซื้อ <strong id="lblRsiBuyZone">30–52</strong> • โซนขาย <strong id="lblRsiSellZone">≥ 70</strong></span>
+          <span class="mono" id="currRsiVal">—</span>
+        </div>
+        <div class="chart-canvas-wrap sub-wrap">
+          <canvas id="rsiChart" height="105"></canvas>
+        </div>
+        <div class="subchart-label">
+          <span>MACD (12, 26, 9) — ด่าน 3 ลั่นไกซื้อ/ขาย</span>
+          <span class="mono" id="currMacdVal">—</span>
+        </div>
+        <div class="chart-canvas-wrap sub-wrap">
+          <canvas id="macdChart" height="115"></canvas>
+        </div>
+      </section>
+
+      <!-- Right: 3-Stage Hunter Verdict & Trade Plan -->
+      <aside class="side-panel">
+        <!-- Main Verdict Card -->
+        <section class="card verdict-card" id="verdictCard">
+          <div class="verdict-top">
+            <div>
+              <div class="verdict-kicker">สรุปสัญญาณ <span id="verdictTfLabel">4H</span></div>
+              <div class="verdict-badge" id="verdictBadge">กำลังวิเคราะห์...</div>
+            </div>
+            <div class="score-ring" id="scoreRing">
+              <div class="score-num mono" id="hunterScore">0</div>
+              <div class="score-lbl">คะแนน</div>
+            </div>
+          </div>
+          <p class="verdict-desc" id="verdictDesc">กำลังดึงแท่งเทียนทองคำและคำนวณสูตร 3 ด่าน...</p>
+
+          <!-- 3 Stages Checklist -->
+          <div class="stages-list" id="stagesList">
+            <!-- Populated by app.js -->
+          </div>
+
+          <!-- Sell / Exit Trigger Status -->
+          <div class="sell-status-box" id="sellStatusBox">
+            <div class="sell-status-title">🔻 สถานะฝั่งขาย (Sell / Take Profit / Stop Loss)</div>
+            <div class="sell-status-detail" id="sellStatusDetail">—</div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="verdict-actions">
+            <button class="btn btn-emerald btn-block" id="btnPushLineNow" type="button">
+              💬 ส่งสัญญาณนี้เข้า LINE OA ทันที
+            </button>
+            <button class="btn btn-outline btn-block" id="btnSyncWatchlist" type="button">
+              📌 ส่งแผนเข้า Watchlist (Google Sheet)
+            </button>
+          </div>
+        </section>
+
+        <!-- Auto Trade Plan Card -->
+        <section class="card plan-card">
+          <h3 class="section-title">🎯 แผนเทรดอัตโนมัติ (Entry • SL • TP)</h3>
+          <div class="plan-grid">
+            <div class="plan-item">
+              <span class="plan-lbl">จุดเข้าซื้อ (Entry)</span>
+              <strong class="mono" id="planEntryUsd">—</strong>
+              <span class="plan-sub mono" id="planEntryThb">—</span>
+            </div>
+            <div class="plan-item plan-sl">
+              <span class="plan-lbl">จุดตัดขาดทุน (Stop Loss)</span>
+              <strong class="mono" id="planSlUsd">—</strong>
+              <span class="plan-sub mono" id="planSlThb">—</span>
+            </div>
+            <div class="plan-item plan-tp">
+              <span class="plan-lbl">เป้าขาย 1 (TP1)</span>
+              <strong class="mono" id="planTp1Usd">—</strong>
+              <span class="plan-sub mono" id="planTp1Thb">—</span>
+            </div>
+            <div class="plan-item plan-tp">
+              <span class="plan-lbl">เป้าขาย 2 (TP2)</span>
+              <strong class="mono" id="planTp2Usd">—</strong>
+              <span class="plan-sub mono" id="planTp2Thb">—</span>
+            </div>
+          </div>
+          <div class="rr-bar">
+            <span>อัตราส่วนคุ้มเสี่ยง (Risk : Reward)</span>
+            <strong class="mono gold-text" id="planRR">—</strong>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Grid: Custom Rules Config + Position Tracker + Alert Log -->
+    <section class="bottom-grid">
+      <!-- Custom Hunter Rules -->
+      <article class="card config-card">
+        <div class="card-head">
+          <div>
+            <h2 class="section-title">⚙️ ตั้งค่าหลักการซื้อ-ขาย (Hunter Rules)</h2>
+            <p class="section-sub">ปรับเกณฑ์ได้อิสระตามสไตล์เทรด และซิงก์ไปใช้กับระบบแจ้งเตือน LINE OA 24 ชม.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnResetRules" type="button">คืนค่ามาตรฐาน</button>
+        </div>
+
+        <form id="rulesForm" class="rules-form">
+          <div class="rule-group">
+            <div class="rule-group-title buy-color">🟢 เงื่อนไขฝั่งซื้อ (BUY — สูตร 3 ด่าน)</div>
+            <div class="form-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="cfgRequireEma200" checked />
+                <span>ด่าน 1: ราคาต้องยืนเหนือเส้น EMA 200 (เทรนด์ขาขึ้น)</span>
+              </label>
+            </div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>ด่าน 2: ย่อตัวขั้นต่ำ (%)</span>
+                <input type="number" step="0.1" min="0" max="20" id="cfgPullbackMin" value="0.5" />
+              </label>
+              <label class="field">
+                <span>ย่อตัวสูงสุด (%)</span>
+                <input type="number" step="0.1" min="0.5" max="30" id="cfgPullbackMax" value="8.0" />
+              </label>
+              <label class="field">
+                <span>RSI(14) โซนซื้อต่ำสุด</span>
+                <input type="number" step="1" min="10" max="60" id="cfgRsiBuyMin" value="30" />
+              </label>
+              <label class="field">
+                <span>RSI(14) โซนซื้อสูงสุด</span>
+                <input type="number" step="1" min="20" max="70" id="cfgRsiBuyMax" value="52" />
+              </label>
+            </div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>ด่าน 3: เงื่อนไข MACD ซื้อ</span>
+                <select id="cfgMacdBuyMode">
+                  <option value="cross_or_rising" selected>ตัดขึ้นใหม่ หรือ Histogram กำลังงัดขึ้น (ไว)</option>
+                  <option value="fresh_cross">เฉพาะ MACD ตัดขึ้นเหนือ Signal ใหม่ (ชัวร์)</option>
+                  <option value="above_signal">MACD ยืนเหนือ Signal (ตามเทรนด์)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>เป้าซื้อราคาเจาะจง (USD/oz • ไม่บังคับ)</span>
+                <input type="number" step="1" min="0" id="cfgManualBuyUsd" placeholder="เช่น 2620" />
+              </label>
+            </div>
+          </div>
+
+          <div class="rule-group">
+            <div class="rule-group-title sell-color">🔴 เงื่อนไขฝั่งขาย (SELL / TP / SL)</div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>ขายเมื่อ RSI(14) ≥ (Overbought)</span>
+                <input type="number" step="1" min="55" max="90" id="cfgRsiSellMin" value="70" />
+              </label>
+              <label class="field">
+                <span>เงื่อนไข MACD ฝั่งขาย</span>
+                <select id="cfgMacdSellMode">
+                  <option value="bearish_cross" selected>MACD ตัดลงใต้ Signal (Bearish Cross)</option>
+                  <option value="hist_falling">Histogram อ่อนแรง/ลดลงเมื่อ RSI สูง</option>
+                  <option value="off">ปิดสัญญาณขายจาก MACD</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>เป้ากำไรอัตโนมัติ TP (%)</span>
+                <input type="number" step="0.1" min="0.2" max="20" id="cfgTpPct" value="2.5" />
+              </label>
+              <label class="field">
+                <span>ตัดขาดทุนอัตโนมัติ SL (%)</span>
+                <input type="number" step="0.1" min="0.2" max="15" id="cfgSlPct" value="1.5" />
+              </label>
+              <label class="field">
+                <span>เป้าขายราคาเจาะจง (USD/oz • ไม่บังคับ)</span>
+                <input type="number" step="1" min="0" id="cfgManualSellUsd" placeholder="เช่น 2750" />
+              </label>
+              <label class="field">
+                <span>Timeframe ที่ให้ LINE OA เฝ้า 24 ชม.</span>
+                <select id="cfgAlertTf">
+                  <option value="15m">15m (เทรดสั้นระหว่างวัน)</option>
+                  <option value="1h">1H (เทรดรอบสั้น-กลาง)</option>
+                  <option value="4h" selected>4H (เทรดรอบกลาง แนะนำ)</option>
+                  <option value="1d">1D (เทรดรอบใหญ่)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-gold" type="submit">💾 บันทึกหลักการ &amp; อัปเดตกราฟ</button>
+            <button class="btn btn-outline" id="btnSyncRulesToCloud" type="button">☁️ ซิงก์กฎไป LINE OA 24 ชม.</button>
+          </div>
+        </form>
+      </article>
+
+      <!-- Right Column: Active Position Tracker + Alert History -->
+      <div class="right-stack">
+        <!-- Active Position Tracker -->
+        <article class="card position-card">
+          <div class="card-head">
+            <div>
+              <h2 class="section-title">💼 ติดตามไม้ที่ถืออยู่ (Position Alert)</h2>
+              <p class="section-sub">กรอกราคาทุนที่ซื้อไว้ ระบบจะคำนวณกำไร/ขาดทุนสด และเตือนขายเมื่อถึง TP/SL</p>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>ราคาทุนที่ซื้อ (USD/oz)</span>
+              <input type="number" step="0.1" min="0" id="posEntryUsd" placeholder="เช่น 2650" />
+            </label>
+            <label class="field">
+              <span>หรือราคาทุนทองไทย (บาท)</span>
+              <input type="number" step="50" min="0" id="posEntryThb" placeholder="เช่น 43500" />
+            </label>
+          </div>
+          <div class="position-summary" id="positionSummary">
+            ยังไม่ได้บันทึกไม้ที่ถืออยู่ — กรอกราคาทุนด้านบนเพื่อเริ่มติดตาม TP/SL อัตโนมัติ
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-emerald btn-sm" id="btnSavePosition" type="button">บันทึกไม้ที่ถือ</button>
+            <button class="btn btn-ghost btn-sm" id="btnClearPosition" type="button">ล้างไม้ (ขายแล้ว)</button>
+          </div>
+        </article>
+
+        <!-- Alert History Log -->
+        <article class="card log-card">
+          <div class="card-head">
+            <h2 class="section-title">🔔 ประวัติการแจ้งเตือน (Alert Log)</h2>
+            <button class="btn btn-ghost btn-sm" id="btnClearLog" type="button">ล้างประวัติ</button>
+          </div>
+          <div class="alert-log-list" id="alertLogList">
+            <div class="empty-log">ยังไม่มีประวัติแจ้งเตือนในเซสชันนี้</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Gold Hunter PWA • ต่อยอดสูตร 3 ด่านจาก Dip Hunter • ข้อมูลราคาทองโลกจาก Binance Vision (PAXG) / Kraken และราคาทองไทย 96.5% จากสมาคมค้าทองคำ • ใช้ประกอบการตัดสินใจลงทุนเท่านั้น</p>
+    </footer>
+  </div>
+
+  <!-- LINE OA & Apps Script Setup Modal -->
+  <div class="modal-backdrop" id="lineModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lineModalTitle">
+      <div class="modal-head">
+        <h3 id="lineModalTitle">💬 ตั้งค่าแจ้งเตือน LINE OA อัตโนมัติ 24 ชม.</h3>
+        <button class="icon-close" id="btnCloseLineModal" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">
+          เชื่อมต่อกับ <strong>Google Apps Script Web App</strong> (ใช้ URL เดิมจาก <code>stock-alert-pwa</code> ได้ทันทีสำหรับส่ง Watchlist/ทดสอบ LINE หรือ Deploy <code>GoldHunterAlert.gs</code> เพื่อให้เช็กกราฟทองคำสูตร 3 ด่านอัตโนมัติทุก 5 นาทีแม้ปิดหน้าเว็บ)
+        </p>
+
+        <label class="field">
+          <span>Google Apps Script Web App URL</span>
+          <input type="url" id="cfgAppsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+
+        <div class="modal-btn-row">
+          <button class="btn btn-gold" id="btnSaveAppsScript" type="button">💾 บันทึก URL</button>
+          <button class="btn btn-outline" id="btnTestAppsScript" type="button">🔍 ทดสอบการเชื่อมต่อ</button>
+          <button class="btn btn-emerald" id="btnTestLinePush" type="button">✅ ทดสอบส่งเข้า LINE OA</button>
+        </div>
+
+        <div class="status-box" id="appsScriptStatusBox" hidden></div>
+
+        <hr class="divider" />
+
+        <div class="script-guide">
+          <div class="script-guide-head">
+            <strong>⚡ โค้ด Google Apps Script 24 ชม. (GoldHunterAlert.gs)</strong>
+            <button class="btn btn-ghost btn-sm" id="btnCopyGasCode" type="button">📋 คัดลอกโค้ด</button>
+          </div>
+          <p class="modal-note">
+            1. เปิด Google Sheet ของคุณ → <strong>ส่วนขยาย (Extensions) → Apps Script</strong><br />
+            2. วางโค้ดด้านล่าง ใส่ <code>LINE_CHANNEL_ACCESS_TOKEN</code> และ <code>LINE_USER_ID</code> ของคุณ<br />
+            3. กด Run ฟังก์ชัน <code>setupGoldHunterTrigger()</code> 1 ครั้ง (ตั้งเช็กอัตโนมัติทุก 5 นาที)<br />
+            4. กด <strong>Deploy → New deployment → Web app (Anyone)</strong> แล้วนำ URL มาวางด้านบน
+          </p>
+          <textarea id="gasCodePreview" class="code-box mono" readonly rows="8"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Gold Hunter — ระบบจับจังหวะเทรดทองคำ 3 ด่าน",
+  "short_name": "Gold Hunter",
+  "description": "เว็บแอปจับจังหวะซื้อ-ขายทองคำโลก (XAU/USD) และทองคำแท่งไทย 96.5% ด้วยสูตร 3 ด่าน (EMA 200 • RSI 14 • MACD) พร้อมแจ้งเตือน LINE OA 24 ชม.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090B10",
+  "theme_color": "#0F131C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
