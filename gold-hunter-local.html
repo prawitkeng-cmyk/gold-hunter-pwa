@@ -1,0 +1,3528 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gold Hunter — ระบบจับจังหวะเทรดทองคำ สูตร 3 ด่าน (โลก + ไทย 96.5%)</title>
+  <meta name="description" content="เว็บแอปจับจังหวะซื้อ-ขายทองคำโลก (XAU/USD) และทองคำแท่งไทย 96.5% ด้วยสูตร 3 ด่าน (EMA 200 • RSI 14 • MACD) พร้อมแจ้งเตือน LINE OA อัตโนมัติ 24 ชม." />
+  <meta name="theme-color" content="#0F131C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gold Hunter" />
+  <!-- Standalone Local HTML (No Install Required) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23141720%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23090B10%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22gold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFE082%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23F5B731%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C88719%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23bg%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22184%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gold%29%22%20stroke-width%3D%2214%22%20opacity%3D%220.25%22/%3E%0A%20%20%3Cpath%20d%3D%22M132%20332%20L212%20246%20L272%20288%20L374%20170%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gold%29%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%3Cpolygon%20points%3D%22384%2C158%20332%2C166%20374%2C210%22%20fill%3D%22url%28%23gold%29%22/%3E%0A%20%20%3Crect%20x%3D%22148%22%20y%3D%22360%22%20width%3D%22216%22%20height%3D%2232%22%20rx%3D%2210%22%20fill%3D%22url%28%23gold%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22272%22%20cy%3D%22288%22%20r%3D%2218%22%20fill%3D%22%2310B981%22%20stroke%3D%22%23090B10%22%20stroke-width%3D%226%22/%3E%0A%3C/svg%3E%0A" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #090b10;
+  --bg-elev: #10141e;
+  --bg-card: #131824;
+  --bg-card-2: #181e2d;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-gold: rgba(245, 183, 49, 0.32);
+  --text: #f3f5f9;
+  --text-muted: #98a2b3;
+  --text-dim: #667085;
+  --gold: #f5b731;
+  --gold-bright: #ffd166;
+  --gold-bg: rgba(245, 183, 49, 0.12);
+  --emerald: #10b981;
+  --emerald-bg: rgba(16, 185, 129, 0.14);
+  --red: #ef4444;
+  --red-bg: rgba(239, 68, 68, 0.14);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245, 158, 11, 0.14);
+  --blue: #38bdf8;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: radial-gradient(circle at top right, rgba(245, 183, 49, 0.08), transparent 42%),
+              radial-gradient(circle at top left, rgba(56, 189, 248, 0.05), transparent 38%),
+              var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 14px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: max-width 0.2s ease;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: rgba(16, 20, 30, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  flex-shrink: 0;
+}
+
+.brand-icon img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.brand-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-gold {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold-bg);
+  color: var(--gold-bright);
+  border: 1px solid var(--border-gold);
+}
+
+.brand-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-size: 0.76rem;
+  color: #6ee7b7;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  color: var(--text);
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-gold {
+  background: linear-gradient(135deg, #ffd166, #e59f1a);
+  color: #111318;
+}
+.btn-gold:hover { filter: brightness(1.06); }
+
+.btn-emerald {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+}
+.btn-emerald:hover { filter: brightness(1.08); }
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-outline:hover {
+  border-color: var(--border-gold);
+  background: rgba(245, 183, 49, 0.08);
+}
+
+.btn-view-mode.is-mobile-active {
+  border-color: var(--gold);
+  background: var(--gold-bg);
+  color: var(--gold-bright);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+}
+.btn-ghost:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+.btn-xs { padding: 4px 8px; font-size: 0.76rem; min-width: 28px; }
+.btn-block { width: 100%; }
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.card-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.source-tag {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Price Grid */
+.price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 14px;
+}
+
+.price-card-global {
+  border-color: var(--border-gold);
+  background: linear-gradient(145deg, rgba(245, 183, 49, 0.07), var(--bg-card) 55%);
+}
+
+.price-main-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+}
+
+.price-value {
+  font-size: 1.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--gold-bright);
+}
+
+.price-change {
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+.price-change.up { background: var(--emerald-bg); color: #34d399; }
+.price-change.down { background: var(--red-bg); color: #f87171; }
+
+.price-meta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.price-meta strong { color: var(--text); font-weight: 600; }
+
+.thai-prices-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+
+.thai-price-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sub-label { font-size: 0.7rem; color: var(--text-muted); }
+.thai-num { font-size: 1.12rem; font-weight: 700; }
+.gold-text { color: var(--gold-bright); }
+.muted-num { color: #cbd5e1; }
+
+/* Multi-Timeframe Scanner */
+.mtf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.section-title { margin: 0; font-size: 0.98rem; font-weight: 700; }
+.section-sub { margin: 2px 0 0; font-size: 0.78rem; color: var(--text-muted); }
+
+.unit-toggle, .chart-mode-toggle {
+  display: inline-flex;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+
+.unit-btn, .mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.unit-btn.active, .mode-btn.active {
+  background: var(--gold);
+  color: #111318;
+}
+
+.mtf-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mtf-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  cursor: pointer;
+  color: var(--text);
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mtf-card:hover {
+  border-color: var(--border-gold);
+  transform: translateY(-1px);
+}
+
+.mtf-card.active {
+  border-color: var(--gold);
+  background: rgba(245, 183, 49, 0.1);
+}
+
+.mtf-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+  gap: 4px;
+}
+
+.mtf-sig {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.sig-buy { background: var(--emerald-bg); color: #34d399; }
+.sig-sell { background: var(--red-bg); color: #f87171; }
+.sig-watch { background: var(--amber-bg); color: #fbbf24; }
+.sig-neutral { background: rgba(255, 255, 255, 0.08); color: var(--text-muted); }
+
+.mtf-meta { font-size: 0.72rem; color: var(--text-muted); }
+
+/* Main Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.main-grid > *, .bottom-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Chart Panel */
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.tf-tabs {
+  display: inline-flex;
+  gap: 3px;
+  background: var(--bg-elev);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.tf-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.tf-tab.active {
+  background: var(--gold);
+  color: #111318;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.zoom-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.zoom-status {
+  font-size: 0.74rem;
+  color: var(--gold-bright);
+  background: var(--gold-bg);
+  border: 1px solid var(--border-gold);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.subchart-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.chart-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.leg { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot-ema200 { background: #f5b731; }
+.dot-ema50 { background: #38bdf8; }
+.dot-tp { background: #10b981; }
+.dot-sl { background: #ef4444; }
+
+.hover-ohlc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: #e2e8f0;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.ohlc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.ohlc-chip b { color: var(--text-muted); font-weight: 500; }
+.ohlc-up { color: #34d399; }
+.ohlc-down { color: #f87171; }
+.ohlc-gold { color: var(--gold-bright); }
+
+.chart-canvas-wrap {
+  width: 100%;
+  max-width: 100%;
+  background: #0b0e16;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+}
+
+.chart-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  cursor: grab;
+}
+.chart-canvas-wrap canvas:active {
+  cursor: grabbing;
+}
+
+/* Fullscreen Chart Mode */
+.chart-panel.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  border-radius: 0;
+  border: none;
+  background: var(--bg);
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.chart-panel.is-fullscreen .tv-chart-wrap {
+  height: calc(100vh - 110px);
+}
+
+.subchart-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin: 8px 2px 4px;
+}
+
+.tv-chart-wrap {
+  width: 100%;
+  height: 560px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0b0e16;
+}
+
+.tv-widget-mount {
+  width: 100%;
+  height: 100%;
+}
+
+/* Verdict & Side Panel */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.verdict-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.verdict-kicker { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+
+.verdict-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.verdict-badge.buy { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+.verdict-badge.sell { background: var(--red-bg); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+.verdict-badge.watch { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+.score-ring {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  background: var(--gold-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.score-num { font-size: 1.2rem; font-weight: 700; line-height: 1; color: var(--gold-bright); }
+.score-lbl { font-size: 0.64rem; color: var(--text-muted); }
+
+.verdict-desc { font-size: 0.83rem; color: var(--text-muted); margin: 10px 0 12px; }
+
+.stages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.stage-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+}
+
+.stage-item.pass { border-color: rgba(16, 185, 129, 0.35); }
+.stage-item.warn { border-color: rgba(245, 158, 11, 0.35); }
+.stage-item.fail { border-color: rgba(239, 68, 68, 0.25); }
+
+.stage-title { font-size: 0.83rem; font-weight: 600; }
+.stage-detail { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+.stage-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.stage-pill.pass { background: var(--emerald-bg); color: #34d399; }
+.stage-pill.warn { background: var(--amber-bg); color: #fbbf24; }
+.stage-pill.fail { background: var(--red-bg); color: #f87171; }
+
+.sell-status-box {
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  margin-bottom: 12px;
+}
+
+.sell-status-title { font-size: 0.8rem; font-weight: 700; color: #fca5a5; margin-bottom: 3px; }
+.sell-status-detail { font-size: 0.76rem; color: var(--text-muted); }
+
+.verdict-actions { display: flex; flex-direction: column; gap: 8px; }
+
+/* Trade Plan */
+.plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.plan-item {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plan-sl { border-color: rgba(239, 68, 68, 0.28); }
+.plan-tp { border-color: rgba(16, 185, 129, 0.28); }
+.plan-lbl { font-size: 0.72rem; color: var(--text-muted); }
+.plan-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+.rr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--gold-bg);
+  border: 1px solid var(--border-gold);
+}
+
+/* Bottom Grid */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.right-stack { display: flex; flex-direction: column; gap: 14px; }
+
+.rules-form { display: flex; flex-direction: column; gap: 12px; }
+
+.rule-group {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rule-group-title { font-size: 0.85rem; font-weight: 700; }
+.buy-color { color: #34d399; }
+.sell-color { color: #f87171; }
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  background: #0b0e16;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+.field input:focus,
+.field select:focus { outline: none; border-color: var(--gold); }
+
+.checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; cursor: pointer; }
+
+.form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Position Summary */
+.position-summary {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.pos-pnl-up { color: #34d399; font-weight: 700; }
+.pos-pnl-down { color: #f87171; font-weight: 700; }
+
+/* Alert Log */
+.alert-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.log-item {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+.log-item.buy { border-left-color: var(--emerald); }
+.log-item.sell { border-left-color: var(--red); }
+
+.log-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 2px; }
+.log-time { font-size: 0.72rem; color: var(--text-dim); }
+.empty-log { text-align: center; color: var(--text-dim); padding: 18px 10px; font-size: 0.82rem; }
+
+/* Mobile Bottom Nav */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  background: rgba(15, 19, 28, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-gold);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.mnav-item {
+  text-decoration: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 0;
+  border-radius: 8px;
+}
+.mnav-item:hover, .mnav-item:active {
+  color: var(--gold-bright);
+  background: var(--gold-bg);
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 11, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 1000;
+}
+.modal-backdrop[hidden] { display: none; }
+
+.modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-head h3 { margin: 0; font-size: 0.98rem; }
+
+.icon-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 15px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-note { margin: 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+.modal-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.status-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+}
+.status-box.ok { border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+.status-box.err { border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+.script-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+
+.code-box {
+  width: 100%;
+  background: #080a0f;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  resize: vertical;
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  right: 14px;
+  bottom: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1200;
+}
+
+.toast {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border-gold);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  box-shadow: var(--shadow);
+  max-width: 320px;
+}
+.toast.success { border-color: rgba(16, 185, 129, 0.55); }
+.toast.error { border-color: rgba(239, 68, 68, 0.55); }
+
+.footer {
+  text-align: center;
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  padding: 6px 0 18px;
+}
+
+/* ==========================================================================
+   Explicit Mobile View Mode (body.view-mobile) — toggleable on ANY device!
+   ========================================================================== */
+body.view-mobile .app-shell {
+  max-width: 440px;
+  padding: 10px 10px 84px;
+  gap: 10px;
+}
+body.view-mobile .card { padding: 12px; border-radius: 14px; }
+body.view-mobile .topbar { padding: 10px 12px; }
+body.view-mobile .brand-sub { font-size: 0.72rem; }
+body.view-mobile .hide-sm { display: none; }
+body.view-mobile .price-grid,
+body.view-mobile .main-grid,
+body.view-mobile .bottom-grid,
+body.view-mobile .form-grid-2 {
+  grid-template-columns: 1fr;
+}
+body.view-mobile .price-value { font-size: 1.65rem; }
+body.view-mobile .thai-prices-row { grid-template-columns: 1fr 1fr; }
+body.view-mobile .thai-num { font-size: 1.02rem; }
+body.view-mobile .mtf-grid {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+}
+body.view-mobile .mtf-card {
+  flex: 0 0 124px;
+  scroll-snap-align: start;
+}
+body.view-mobile .chart-hint { display: none; }
+body.view-mobile .tv-chart-wrap { height: 420px; }
+body.view-mobile .mobile-bottom-nav {
+  display: grid;
+  max-width: 440px;
+  margin: 0 auto;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+/* Natural Responsive Breakpoints (when not forced into Desktop Mode) */
+@media (max-width: 1080px) {
+  body:not(.view-desktop) .main-grid,
+  body:not(.view-desktop) .bottom-grid {
+    grid-template-columns: 1fr;
+  }
+  body:not(.view-desktop) .mtf-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  body:not(.view-desktop) .app-shell {
+    padding: 10px 10px 84px;
+    gap: 10px;
+  }
+  body:not(.view-desktop) .card { padding: 12px; }
+  body:not(.view-desktop) .price-grid,
+  body:not(.view-desktop) .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  body:not(.view-desktop) .thai-prices-row { grid-template-columns: 1fr 1fr; }
+  body:not(.view-desktop) .mtf-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  body:not(.view-desktop) .mtf-card { flex: 0 0 124px; }
+  body:not(.view-desktop) .hide-sm { display: none; }
+  body:not(.view-desktop) .price-value { font-size: 1.6rem; }
+  body:not(.view-desktop) .mobile-bottom-nav { display: grid; }
+  body:not(.view-desktop) .tv-chart-wrap { height: 420px; }
+
+  /* If user explicitly forces Desktop Mode on a narrow phone, keep full desktop width with horizontal scroll */
+  body.view-desktop { overflow-x: auto; }
+  body.view-desktop .app-shell { min-width: 1080px; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar" id="secTop">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23141720%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23090B10%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22gold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFE082%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23F5B731%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C88719%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23bg%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22184%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gold%29%22%20stroke-width%3D%2214%22%20opacity%3D%220.25%22/%3E%0A%20%20%3Cpath%20d%3D%22M132%20332%20L212%20246%20L272%20288%20L374%20170%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gold%29%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%3Cpolygon%20points%3D%22384%2C158%20332%2C166%20374%2C210%22%20fill%3D%22url%28%23gold%29%22/%3E%0A%20%20%3Crect%20x%3D%22148%22%20y%3D%22360%22%20width%3D%22216%22%20height%3D%2232%22%20rx%3D%2210%22%20fill%3D%22url%28%23gold%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22272%22%20cy%3D%22288%22%20r%3D%2218%22%20fill%3D%22%2310B981%22%20stroke%3D%22%23090B10%22%20stroke-width%3D%226%22/%3E%0A%3C/svg%3E%0A" alt="Gold Hunter" />
+        </div>
+        <div>
+          <div class="brand-title">Gold Hunter <span class="badge-gold">3 ด่าน</span></div>
+          <div class="brand-sub">ทองโลก (XAU/USD) &amp; ทองไทย 96.5% • LINE OA 24 ชม.</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="live-pill" id="liveStatusPill" title="อัปเดตอัตโนมัติทุก 30 วินาที">
+          <span class="pulse-dot"></span>
+          <span id="liveStatusText">กำลังโหลด...</span>
+        </div>
+        <button class="btn btn-outline btn-view-mode" id="btnViewMode" type="button" title="สลับโหมดแสดงผล มือถือ / คอมพิวเตอร์">
+          <span id="viewModeIcon">📱</span> <span id="viewModeLabel">โหมดมือถือ</span>
+        </button>
+        <button class="btn btn-ghost" id="btnSoundToggle" type="button" title="เปิด/ปิดเสียงเตือนบนหน้าเว็บ">
+          <span id="soundIcon">🔔</span> <span class="hide-sm">เสียง</span>
+        </button>
+        <button class="btn btn-ghost" id="btnRefresh" type="button" title="รีเฟรชข้อมูลทันที">
+          ↻ <span class="hide-sm">รีเฟรช</span>
+        </button>
+        <button class="btn btn-emerald" id="btnInstallApp" type="button" title="ติดตั้ง Gold Hunter ลงหน้าจอมือถือ">
+          📲 <span>ติดตั้งแอป</span>
+        </button>
+        <button class="btn btn-gold" id="btnOpenLineModal" type="button">
+          💬 LINE OA
+        </button>
+      </div>
+    </header>
+
+    <!-- Dual Price Strip: Global Gold + Thai Gold 96.5% -->
+    <section class="price-grid" id="secPrice" aria-label="ราคาทองคำเรียลไทม์">
+      <article class="card price-card price-card-global">
+        <div class="card-head">
+          <div class="card-label">🌍 ทองคำโลก (XAU / USD Spot)</div>
+          <span class="source-tag" id="globalSourceTag">Binance PAXG</span>
+        </div>
+        <div class="price-main-row">
+          <div class="price-value mono" id="xauPrice">—</div>
+          <div class="price-change mono" id="xauChange">—</div>
+        </div>
+        <div class="price-meta">
+          <span>24H High: <strong class="mono" id="xauHigh">—</strong></span>
+          <span>24H Low: <strong class="mono" id="xauLow">—</strong></span>
+          <span>USD/THB: <strong class="mono" id="fxUsdThb">—</strong></span>
+        </div>
+      </article>
+
+      <article class="card price-card price-card-thai">
+        <div class="card-head">
+          <div class="card-label">🇹🇭 ทองคำแท่งไทย 96.5% (สมาคมฯ)</div>
+          <span class="source-tag" id="thaiUpdateRound">กำลังดึงข้อมูล...</span>
+        </div>
+        <div class="thai-prices-row">
+          <div class="thai-price-box">
+            <span class="sub-label">รับซื้อ (บาท)</span>
+            <strong class="mono thai-num" id="thaiBarBuy">—</strong>
+          </div>
+          <div class="thai-price-box">
+            <span class="sub-label">ขายออก (บาท)</span>
+            <strong class="mono thai-num gold-text" id="thaiBarSell">—</strong>
+          </div>
+          <div class="thai-price-box">
+            <span class="sub-label">Spot เทียบไทย</span>
+            <strong class="mono thai-num muted-num" id="thaiSpotEst">—</strong>
+          </div>
+        </div>
+        <div class="price-meta">
+          <span>รูปพรรณ รับซื้อ: <strong class="mono" id="thaiOrnBuy">—</strong></span>
+          <span>ขายออก: <strong class="mono" id="thaiOrnSell">—</strong></span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Multi-Timeframe Scanner Bar -->
+    <section class="card mtf-bar" aria-label="สแกนทุกช่วงเวลาพร้อมกัน">
+      <div class="mtf-header">
+        <div>
+          <h2 class="section-title">📡 สแกนสัญญาณทุก Timeframe (คลิกเพื่อดูกราฟ)</h2>
+          <p class="section-sub">รองรับทุกสไตล์ — ตั้งแต่ Scalp 5 นาที จนถึงรอบใหญ่รายวัน/รายสัปดาห์</p>
+        </div>
+        <div class="unit-toggle" role="group" aria-label="สลับหน่วยราคาบนกราฟ">
+          <button class="unit-btn active" data-unit="USD" type="button">USD / oz</button>
+          <button class="unit-btn" data-unit="THB" type="button">THB / บาททอง</button>
+        </div>
+      </div>
+      <div class="mtf-grid" id="mtfGrid">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- Main Workspace: Chart + 3-Stage Signal & Trade Plan -->
+    <main class="main-grid">
+      <!-- Left: Interactive Candlestick + RSI + MACD Chart -->
+      <section class="card chart-panel" id="secChart">
+        <div class="chart-toolbar">
+          <div class="tf-tabs" id="tfTabs" role="tablist" aria-label="เลือก Timeframe">
+            <button class="tf-tab" data-tf="5m" type="button">5m</button>
+            <button class="tf-tab" data-tf="15m" type="button">15m</button>
+            <button class="tf-tab" data-tf="30m" type="button">30m</button>
+            <button class="tf-tab" data-tf="1h" type="button">1H</button>
+            <button class="tf-tab active" data-tf="4h" type="button">4H</button>
+            <button class="tf-tab" data-tf="1d" type="button">1D</button>
+            <button class="tf-tab" data-tf="1w" type="button">1W</button>
+          </div>
+
+          <div class="chart-controls">
+            <div class="chart-mode-toggle" role="group" aria-label="สลับโหมดกราฟ">
+              <button class="mode-btn active" id="btnChartHunter" type="button">🎯 กราฟ 3 ด่าน</button>
+              <button class="mode-btn" id="btnChartTV" type="button">📈 TradingView</button>
+            </div>
+            <button class="btn btn-gold btn-sm" id="btnFullscreenChart" type="button" title="ขยายกราฟเต็มจอ">
+              <span id="fullscreenIcon">⛶</span> <span id="fullscreenLabel">ขยายเต็มจอ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clear Easy-to-Use Chart Action Bar -->
+        <div class="chart-action-bar" id="zoomControls">
+          <div class="zoom-btn-group">
+            <button class="btn btn-outline btn-sm" id="btnZoomIn" type="button">🔍 ซูมเข้า</button>
+            <button class="btn btn-outline btn-sm" id="btnZoomOut" type="button">🔎 ซูมออก</button>
+            <button class="btn btn-ghost btn-sm" id="btnPanLeft" type="button" title="เลื่อนดูย้อนหลัง">◀ ย้อนหลัง</button>
+            <button class="btn btn-ghost btn-sm" id="btnPanRight" type="button" title="เลื่อนไปแท่งล่าสุด">ล่าสุด ▶</button>
+            <button class="btn btn-ghost btn-sm" id="btnZoomReset" type="button">↺ รีเซ็ต</button>
+          </div>
+          <span class="zoom-status mono" id="zoomStatusBadge">แสดง 55 แท่ง</span>
+        </div>
+
+        <!-- Hunter 3-Stage Interactive Canvas Charts -->
+        <div id="hunterChartContainer">
+          <div class="chart-legend-row">
+            <div class="chart-legend">
+              <span class="leg"><i class="dot dot-ema200"></i>EMA 200</span>
+              <span class="leg"><i class="dot dot-ema50"></i>EMA 50</span>
+              <span class="leg"><i class="dot dot-tp"></i>TP1</span>
+              <span class="leg"><i class="dot dot-sl"></i>SL</span>
+            </div>
+            <label class="subchart-toggle">
+              <input type="checkbox" id="chkShowSubcharts" checked />
+              <span>แสดงกราฟ RSI / MACD</span>
+            </label>
+          </div>
+
+          <div class="hover-ohlc mono" id="hoverOhlc">
+            กำลังโหลดแท่งเทียน...
+          </div>
+
+          <div class="chart-canvas-wrap" id="priceChartWrap">
+            <canvas id="priceChart" height="380"></canvas>
+          </div>
+
+          <div id="subchartsContainer">
+            <div class="subchart-label">
+              <span>RSI (14) — ซื้อ <strong id="lblRsiBuyZone">30–52</strong> • ขาย <strong id="lblRsiSellZone">≥ 70</strong></span>
+              <span class="mono" id="currRsiVal">—</span>
+            </div>
+            <div class="chart-canvas-wrap sub-wrap" id="rsiChartWrap">
+              <canvas id="rsiChart" height="96"></canvas>
+            </div>
+            <div class="subchart-label">
+              <span>MACD (12, 26, 9) — ด่าน 3 ลั่นไกซื้อ/ขาย</span>
+              <span class="mono" id="currMacdVal">—</span>
+            </div>
+            <div class="chart-canvas-wrap sub-wrap" id="macdChartWrap">
+              <canvas id="macdChart" height="104"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- TradingView Interactive Chart (Optional 1-click toggle) -->
+        <div id="tvChartContainer" class="tv-chart-wrap" hidden>
+          <div id="tvWidgetMount" class="tv-widget-mount"></div>
+        </div>
+      </section>
+
+      <!-- Right: 3-Stage Hunter Verdict & Trade Plan -->
+      <aside class="side-panel" id="secSignal">
+        <!-- Main Verdict Card -->
+        <section class="card verdict-card" id="verdictCard">
+          <div class="verdict-top">
+            <div>
+              <div class="verdict-kicker">สรุปสัญญาณ <span id="verdictTfLabel">4H</span></div>
+              <div class="verdict-badge" id="verdictBadge">กำลังวิเคราะห์...</div>
+            </div>
+            <div class="score-ring" id="scoreRing">
+              <div class="score-num mono" id="hunterScore">0</div>
+              <div class="score-lbl">คะแนน</div>
+            </div>
+          </div>
+          <p class="verdict-desc" id="verdictDesc">กำลังดึงแท่งเทียนทองคำและคำนวณสูตร 3 ด่าน...</p>
+
+          <!-- 3 Stages Checklist -->
+          <div class="stages-list" id="stagesList">
+            <!-- Populated by app.js -->
+          </div>
+
+          <!-- Sell / Exit Trigger Status -->
+          <div class="sell-status-box" id="sellStatusBox">
+            <div class="sell-status-title">🔻 สถานะฝั่งขาย (Sell / Take Profit / Stop Loss)</div>
+            <div class="sell-status-detail" id="sellStatusDetail">—</div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="verdict-actions">
+            <button class="btn btn-emerald btn-block" id="btnPushLineNow" type="button">
+              💬 ส่งสัญญาณนี้เข้า LINE OA ทันที
+            </button>
+            <button class="btn btn-outline btn-block" id="btnSyncWatchlist" type="button">
+              📌 ส่งแผนเข้า Watchlist (Google Sheet)
+            </button>
+          </div>
+        </section>
+
+        <!-- Auto Trade Plan Card -->
+        <section class="card plan-card">
+          <h3 class="section-title">🎯 แผนเทรดอัตโนมัติ (Entry • SL • TP)</h3>
+          <div class="plan-grid">
+            <div class="plan-item">
+              <span class="plan-lbl">จุดเข้าซื้อ (Entry)</span>
+              <strong class="mono" id="planEntryUsd">—</strong>
+              <span class="plan-sub mono" id="planEntryThb">—</span>
+            </div>
+            <div class="plan-item plan-sl">
+              <span class="plan-lbl">จุดตัดขาดทุน (Stop Loss)</span>
+              <strong class="mono" id="planSlUsd">—</strong>
+              <span class="plan-sub mono" id="planSlThb">—</span>
+            </div>
+            <div class="plan-item plan-tp">
+              <span class="plan-lbl">เป้าขาย 1 (TP1)</span>
+              <strong class="mono" id="planTp1Usd">—</strong>
+              <span class="plan-sub mono" id="planTp1Thb">—</span>
+            </div>
+            <div class="plan-item plan-tp">
+              <span class="plan-lbl">เป้าขาย 2 (TP2)</span>
+              <strong class="mono" id="planTp2Usd">—</strong>
+              <span class="plan-sub mono" id="planTp2Thb">—</span>
+            </div>
+          </div>
+          <div class="rr-bar">
+            <span>อัตราส่วนคุ้มเสี่ยง (Risk : Reward)</span>
+            <strong class="mono gold-text" id="planRR">—</strong>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Grid: Custom Rules Config + Position Tracker + Alert Log -->
+    <section class="bottom-grid" id="secRules">
+      <!-- Custom Hunter Rules -->
+      <article class="card config-card">
+        <div class="card-head">
+          <div>
+            <h2 class="section-title">⚙️ ตั้งค่าหลักการซื้อ-ขาย (Hunter Rules)</h2>
+            <p class="section-sub">ปรับเกณฑ์ได้อิสระตามสไตล์เทรด และซิงก์ไปใช้กับระบบแจ้งเตือน LINE OA 24 ชม.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnResetRules" type="button">คืนค่ามาตรฐาน</button>
+        </div>
+
+        <form id="rulesForm" class="rules-form">
+          <div class="rule-group">
+            <div class="rule-group-title buy-color">🟢 เงื่อนไขฝั่งซื้อ (BUY — สูตร 3 ด่าน)</div>
+            <div class="form-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="cfgRequireEma200" checked />
+                <span>ด่าน 1: ราคาต้องยืนเหนือเส้น EMA 200 (เทรนด์ขาขึ้น)</span>
+              </label>
+            </div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>ด่าน 2: ย่อตัวขั้นต่ำ (%)</span>
+                <input type="number" step="0.1" min="0" max="20" id="cfgPullbackMin" value="0.5" />
+              </label>
+              <label class="field">
+                <span>ย่อตัวสูงสุด (%)</span>
+                <input type="number" step="0.1" min="0.5" max="30" id="cfgPullbackMax" value="8.0" />
+              </label>
+              <label class="field">
+                <span>RSI(14) โซนซื้อต่ำสุด</span>
+                <input type="number" step="1" min="10" max="60" id="cfgRsiBuyMin" value="30" />
+              </label>
+              <label class="field">
+                <span>RSI(14) โซนซื้อสูงสุด</span>
+                <input type="number" step="1" min="20" max="70" id="cfgRsiBuyMax" value="52" />
+              </label>
+            </div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>ด่าน 3: เงื่อนไข MACD ซื้อ</span>
+                <select id="cfgMacdBuyMode">
+                  <option value="cross_or_rising" selected>ตัดขึ้นใหม่ หรือ Histogram กำลังงัดขึ้น (ไว)</option>
+                  <option value="fresh_cross">เฉพาะ MACD ตัดขึ้นเหนือ Signal ใหม่ (ชัวร์)</option>
+                  <option value="above_signal">MACD ยืนเหนือ Signal (ตามเทรนด์)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>เป้าซื้อราคาเจาะจง (USD/oz • ไม่บังคับ)</span>
+                <input type="number" step="1" min="0" id="cfgManualBuyUsd" placeholder="เช่น 2620" />
+              </label>
+            </div>
+          </div>
+
+          <div class="rule-group">
+            <div class="rule-group-title sell-color">🔴 เงื่อนไขฝั่งขาย (SELL / TP / SL)</div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>ขายเมื่อ RSI(14) ≥ (Overbought)</span>
+                <input type="number" step="1" min="55" max="90" id="cfgRsiSellMin" value="70" />
+              </label>
+              <label class="field">
+                <span>เงื่อนไข MACD ฝั่งขาย</span>
+                <select id="cfgMacdSellMode">
+                  <option value="bearish_cross" selected>MACD ตัดลงใต้ Signal (Bearish Cross)</option>
+                  <option value="hist_falling">Histogram อ่อนแรง/ลดลงเมื่อ RSI สูง</option>
+                  <option value="off">ปิดสัญญาณขายจาก MACD</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>เป้ากำไรอัตโนมัติ TP (%)</span>
+                <input type="number" step="0.1" min="0.2" max="20" id="cfgTpPct" value="2.5" />
+              </label>
+              <label class="field">
+                <span>ตัดขาดทุนอัตโนมัติ SL (%)</span>
+                <input type="number" step="0.1" min="0.2" max="15" id="cfgSlPct" value="1.5" />
+              </label>
+              <label class="field">
+                <span>เป้าขายราคาเจาะจง (USD/oz • ไม่บังคับ)</span>
+                <input type="number" step="1" min="0" id="cfgManualSellUsd" placeholder="เช่น 2750" />
+              </label>
+              <label class="field">
+                <span>Timeframe ที่ให้ LINE OA เฝ้า 24 ชม.</span>
+                <select id="cfgAlertTf">
+                  <option value="15m">15m (เทรดสั้นระหว่างวัน)</option>
+                  <option value="1h">1H (เทรดรอบสั้น-กลาง)</option>
+                  <option value="4h" selected>4H (เทรดรอบกลาง แนะนำ)</option>
+                  <option value="1d">1D (เทรดรอบใหญ่)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-gold" type="submit">💾 บันทึกหลักการ &amp; อัปเดตกราฟ</button>
+            <button class="btn btn-outline" id="btnSyncRulesToCloud" type="button">☁️ ซิงก์กฎไป LINE OA 24 ชม.</button>
+          </div>
+        </form>
+      </article>
+
+      <!-- Right Column: Active Position Tracker + Alert History -->
+      <div class="right-stack">
+        <!-- Active Position Tracker -->
+        <article class="card position-card">
+          <div class="card-head">
+            <div>
+              <h2 class="section-title">💼 ติดตามไม้ที่ถืออยู่ (Position Alert)</h2>
+              <p class="section-sub">กรอกราคาทุนที่ซื้อไว้ ระบบจะคำนวณกำไร/ขาดทุนสด และเตือนขายเมื่อถึง TP/SL</p>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>ราคาทุนที่ซื้อ (USD/oz)</span>
+              <input type="number" step="0.1" min="0" id="posEntryUsd" placeholder="เช่น 3600" />
+            </label>
+            <label class="field">
+              <span>หรือราคาทุนทองไทย (บาท)</span>
+              <input type="number" step="50" min="0" id="posEntryThb" placeholder="เช่น 58500" />
+            </label>
+          </div>
+          <div class="position-summary" id="positionSummary">
+            ยังไม่ได้บันทึกไม้ที่ถืออยู่ — กรอกราคาทุนด้านบนเพื่อเริ่มติดตาม TP/SL อัตโนมัติ
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-emerald btn-sm" id="btnSavePosition" type="button">บันทึกไม้ที่ถือ</button>
+            <button class="btn btn-ghost btn-sm" id="btnClearPosition" type="button">ล้างไม้ (ขายแล้ว)</button>
+          </div>
+        </article>
+
+        <!-- Alert History Log -->
+        <article class="card log-card">
+          <div class="card-head">
+            <h2 class="section-title">🔔 ประวัติการแจ้งเตือน (Alert Log)</h2>
+            <button class="btn btn-ghost btn-sm" id="btnClearLog" type="button">ล้างประวัติ</button>
+          </div>
+          <div class="alert-log-list" id="alertLogList">
+            <div class="empty-log">ยังไม่มีประวัติแจ้งเตือนในเซสชันนี้</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Gold Hunter PWA • ต่อยอดสูตร 3 ด่านจาก Dip Hunter • ทองโลก (Binance PAXG / Kraken) + ทองไทย 96.5% (สมาคมค้าทองคำ)</p>
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Quick Navigation (shown in Mobile Mode / mobile screens) -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="เมนูลัดโหมดมือถือ">
+    <a href="#secPrice" class="mnav-item"><span>💰</span><span>ราคา</span></a>
+    <a href="#secChart" class="mnav-item"><span>📊</span><span>กราฟ</span></a>
+    <a href="#secSignal" class="mnav-item"><span>🎯</span><span>3 ด่าน</span></a>
+    <a href="#secRules" class="mnav-item"><span>⚙️</span><span>ตั้งค่า</span></a>
+  </nav>
+
+  <!-- LINE OA & Apps Script Setup Modal -->
+  <div class="modal-backdrop" id="lineModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lineModalTitle">
+      <div class="modal-head">
+        <h3 id="lineModalTitle">💬 ตั้งค่าแจ้งเตือน LINE OA อัตโนมัติ 24 ชม.</h3>
+        <button class="icon-close" id="btnCloseLineModal" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">
+          เชื่อมต่อกับ <strong>Google Apps Script Web App</strong> (ใช้ URL เดิมจาก <code>stock-alert-pwa</code> ได้ทันที หรือ Deploy <code>GoldHunterAlert.gs</code> เพื่อให้เช็กกราฟทองคำสูตร 3 ด่านอัตโนมัติทุก 5 นาทีแม้ปิดหน้าเว็บ)
+        </p>
+
+        <label class="field">
+          <span>Google Apps Script Web App URL</span>
+          <input type="url" id="cfgAppsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+
+        <div class="modal-btn-row">
+          <button class="btn btn-gold" id="btnSaveAppsScript" type="button">💾 บันทึก URL</button>
+          <button class="btn btn-outline" id="btnTestAppsScript" type="button">🔍 ทดสอบการเชื่อมต่อ</button>
+          <button class="btn btn-emerald" id="btnTestLinePush" type="button">✅ ทดสอบส่งเข้า LINE OA</button>
+        </div>
+
+        <div class="status-box" id="appsScriptStatusBox" hidden></div>
+
+        <hr class="divider" />
+
+        <div class="script-guide">
+          <div class="script-guide-head">
+            <strong>⚡ โค้ด Google Apps Script 24 ชม. (GoldHunterAlert.gs)</strong>
+            <button class="btn btn-ghost btn-sm" id="btnCopyGasCode" type="button">📋 คัดลอกโค้ด</button>
+          </div>
+          <p class="modal-note">
+            1. เปิด Google Sheet ของคุณ → <strong>ส่วนขยาย (Extensions) → Apps Script</strong><br />
+            2. วางโค้ดด้านล่าง ใส่ <code>LINE_CHANNEL_ACCESS_TOKEN</code> และ <code>LINE_USER_ID</code> ของคุณ<br />
+            3. กด Run ฟังก์ชัน <code>setupGoldHunterTrigger()</code> 1 ครั้ง (ตั้งเช็กอัตโนมัติทุก 5 นาที)<br />
+            4. กด <strong>Deploy → New deployment → Web app (Anyone)</strong> แล้วนำ URL มาวางด้านบน
+          </p>
+          <textarea id="gasCodePreview" class="code-box mono" readonly rows="8"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Install Guide Modal -->
+  <div class="modal-backdrop" id="installModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+      <div class="modal-head">
+        <h3 id="installModalTitle">📲 วิธีติดตั้ง Gold Hunter ลงหน้าจอมือถือ</h3>
+        <button class="icon-close" id="btnCloseInstallModal" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rule-group">
+          <div class="rule-group-title gold-text">🤖 สำหรับ Android (Chrome)</div>
+          <p class="modal-note">
+            1. เปิดเว็บนี้ด้วยแอป <strong>Google Chrome</strong> (ห้ามเปิดค้างในแอป LINE)<br />
+            2. แตะจุด 3 จุด <strong>⋮</strong> มุมขวาบนของ Chrome<br />
+            3. เลือก <strong>"ติดตั้งแอป" (Install app)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong><br />
+            4. กด <strong>"ติดตั้ง"</strong> ไอคอน Gold Hunter จะไปอยู่บนหน้าจอมือถือทันที!
+          </p>
+        </div>
+        <div class="rule-group">
+          <div class="rule-group-title gold-text">🍎 สำหรับ iPhone / iPad (Safari)</div>
+          <p class="modal-note">
+            1. เปิดเว็บนี้ด้วยแอป <strong>Safari</strong><br />
+            2. แตะปุ่ม <strong>แชร์ (รูปสี่เหลี่ยมมีลูกศรชี้ขึ้น ⬆️)</strong> ด้านล่างจอ<br />
+            3. เลื่อนลงแล้วแตะ <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong><br />
+            4. แตะ <strong>"เพิ่ม" (Add)</strong> มุมขวาบน เสร็จเรียบร้อย!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+/* ==========================================================================
+   Gold Hunter PWA — 3-Stage Gold Trading & LINE OA Alert Engine
+   Global Gold (XAU/USD via PAXG) + Thai Gold 96.5% (Gold Traders Association)
+   ========================================================================== */
+
+const DEFAULT_APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbw5CrcOHgDFpMjR7-FsMJMRx6P0lRa9BbMARBksWn2JaL9hpnR4DS073JLx8iCQ18BN9g/exec';
+
+// 1 Baht-weight of 96.5% Thai Gold = 15.244g * 0.965 / 31.1034768g = 0.472955 troy oz
+const THAI_GOLD_FACTOR = 0.472955;
+
+const TIMEFRAMES = [
+  { id: '5m', label: '5m', desc: 'Scalp', binance: '5m', kraken: 5 },
+  { id: '15m', label: '15m', desc: 'Intraday', binance: '15m', kraken: 15 },
+  { id: '30m', label: '30m', desc: 'Intraday', binance: '30m', kraken: 30 },
+  { id: '1h', label: '1H', desc: 'Swing สั้น', binance: '1h', kraken: 60 },
+  { id: '4h', label: '4H', desc: 'Swing กลาง', binance: '4h', kraken: 240 },
+  { id: '1d', label: '1D', desc: 'เทรนด์ใหญ่', binance: '1d', kraken: 1440 },
+  { id: '1w', label: '1W', desc: 'รอบใหญ่', binance: '1w', kraken: 10080 }
+];
+
+const DEFAULT_RULES = {
+  requireEma200: true,
+  pullbackMin: 0.5,
+  pullbackMax: 8.0,
+  rsiBuyMin: 30,
+  rsiBuyMax: 52,
+  macdBuyMode: 'cross_or_rising', // cross_or_rising | fresh_cross | above_signal
+  manualBuyUsd: null,
+  rsiSellMin: 70,
+  macdSellMode: 'bearish_cross', // bearish_cross | hist_falling | off
+  tpPct: 2.5,
+  slPct: 1.5,
+  manualSellUsd: null,
+  alertTf: '4h'
+};
+
+/* ==========================================================================
+   Pure Technical Indicator & 3-Stage Hunter Engine (Testable in Node.js)
+   ========================================================================== */
+
+function calcEMA(values, period) {
+  if (!Array.isArray(values) || values.length === 0) return [];
+  const k = 2 / (period + 1);
+  const out = new Array(values.length);
+  out[0] = values[0];
+  for (let i = 1; i < values.length; i++) {
+    out[i] = values[i] * k + out[i - 1] * (1 - k);
+  }
+  return out;
+}
+
+function calcRSI(closes, period = 14) {
+  const n = closes.length;
+  const rsi = new Array(n).fill(50);
+  if (n <= period) return rsi;
+
+  let avgGain = 0;
+  let avgLoss = 0;
+  for (let i = 1; i <= period; i++) {
+    const diff = closes[i] - closes[i - 1];
+    if (diff >= 0) avgGain += diff;
+    else avgLoss += -diff;
+  }
+  avgGain /= period;
+  avgLoss /= period;
+
+  rsi[period] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+  for (let i = period + 1; i < n; i++) {
+    const diff = closes[i] - closes[i - 1];
+    const gain = diff > 0 ? diff : 0;
+    const loss = diff < 0 ? -diff : 0;
+    avgGain = (avgGain * (period - 1) + gain) / period;
+    avgLoss = (avgLoss * (period - 1) + loss) / period;
+    rsi[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+  }
+  return rsi;
+}
+
+function calcMACD(closes, fast = 12, slow = 26, signal = 9) {
+  if (!closes || closes.length < 3) {
+    const z = closes ? closes.map(() => 0) : [];
+    return {
+      macd: z,
+      signal: z,
+      hist: z,
+      currMacd: 0,
+      currSignal: 0,
+      currHist: 0,
+      aboveSignal: false,
+      freshBullCross: false,
+      freshBearCross: false,
+      histRising: false,
+      histFalling: false
+    };
+  }
+  const emaFast = calcEMA(closes, fast);
+  const emaSlow = calcEMA(closes, slow);
+  const macd = emaFast.map((v, i) => v - emaSlow[i]);
+  const sig = calcEMA(macd, signal);
+  const hist = macd.map((v, i) => v - sig[i]);
+
+  const last = closes.length - 1;
+  const prev = last - 1;
+
+  const currMacd = macd[last];
+  const prevMacd = macd[prev];
+  const currSignal = sig[last];
+  const prevSignal = sig[prev];
+  const currHist = hist[last];
+  const prevHist = hist[prev];
+
+  const aboveSignal = currMacd > currSignal;
+  const freshBullCross = prevMacd <= prevSignal && currMacd > currSignal;
+  const freshBearCross = prevMacd >= prevSignal && currMacd < currSignal;
+  const histRising = currHist > prevHist && (aboveSignal || currMacd > prevMacd);
+  const histFalling = currHist < prevHist;
+
+  return {
+    macd,
+    signal: sig,
+    hist,
+    currMacd,
+    currSignal,
+    currHist,
+    aboveSignal,
+    freshBullCross,
+    freshBearCross,
+    histRising,
+    histFalling
+  };
+}
+
+function usdToThaiGoldBaht(usdOz, fxUsdThb, premiumThb = 0) {
+  if (!usdOz || !fxUsdThb) return 0;
+  return Math.round((usdOz * fxUsdThb * THAI_GOLD_FACTOR + premiumThb) / 50) * 50;
+}
+
+function analyzeGoldHunter(candles, rules = DEFAULT_RULES, position = null, fxUsdThb = 34.0) {
+  if (!Array.isArray(candles) || candles.length < 30) {
+    return null;
+  }
+
+  const closes = candles.map((c) => c.close);
+  const highs = candles.map((c) => c.high);
+  const lows = candles.map((c) => c.low);
+  const lastIdx = candles.length - 1;
+  const price = closes[lastIdx];
+
+  const ema200Series = calcEMA(closes, 200);
+  const ema50Series = calcEMA(closes, 50);
+  const rsiSeries = calcRSI(closes, 14);
+  const macdObj = calcMACD(closes, 12, 26, 9);
+
+  const ema200 = ema200Series[lastIdx];
+  const ema50 = ema50Series[lastIdx];
+  const rsi = rsiSeries[lastIdx];
+
+  // Pullback from recent 60-candle high
+  const lookback = Math.min(60, candles.length);
+  let recentHigh = -Infinity;
+  let recentLow = Infinity;
+  for (let i = candles.length - lookback; i < candles.length; i++) {
+    if (highs[i] > recentHigh) recentHigh = highs[i];
+    if (lows[i] < recentLow) recentLow = lows[i];
+  }
+  const pullbackPct = recentHigh > 0 ? ((recentHigh - price) / recentHigh) * 100 : 0;
+  const distEma200Pct = ema200 > 0 ? ((price - ema200) / ema200) * 100 : 0;
+
+  // Stage 1: Trend / EMA 200
+  const stage1Pass = rules.requireEma200 ? price >= ema200 : true;
+  const stage1Status = price >= ema200 ? 'pass' : rules.requireEma200 ? 'fail' : 'warn';
+
+  // Stage 2: Pullback + RSI Pullback Zone
+  const inPullbackZone = pullbackPct >= rules.pullbackMin && pullbackPct <= rules.pullbackMax;
+  const inRsiBuyZone = rsi >= rules.rsiBuyMin && rsi <= rules.rsiBuyMax;
+  const stage2Pass = inPullbackZone && inRsiBuyZone;
+  const stage2Partial = inPullbackZone || inRsiBuyZone;
+  const stage2Status = stage2Pass ? 'pass' : stage2Partial ? 'warn' : 'fail';
+
+  // Stage 3: MACD Trigger
+  let stage3Pass = false;
+  let macdBuyLabel = 'รอตัดขึ้น';
+  if (rules.macdBuyMode === 'fresh_cross') {
+    stage3Pass = macdObj.freshBullCross;
+    macdBuyLabel = macdObj.freshBullCross ? 'ลั่นไกตัดขึ้นใหม่!' : macdObj.aboveSignal ? 'ยืนเหนือ Signal แล้ว' : 'รอตัดขึ้น';
+  } else if (rules.macdBuyMode === 'above_signal') {
+    stage3Pass = macdObj.aboveSignal;
+    macdBuyLabel = macdObj.aboveSignal ? 'ยืนเหนือ Signal' : 'อยู่ใต้ Signal';
+  } else {
+    // cross_or_rising
+    stage3Pass = macdObj.freshBullCross || (macdObj.aboveSignal && macdObj.histRising) || (macdObj.histRising && macdObj.currHist < 0);
+    if (macdObj.freshBullCross) macdBuyLabel = 'ลั่นไกตัดขึ้นใหม่!';
+    else if (macdObj.aboveSignal && macdObj.histRising) macdBuyLabel = 'เหนือ Signal + แรงซื้อเพิ่ม';
+    else if (macdObj.histRising) macdBuyLabel = 'Histogram งัดขึ้น (จ่อตัด)';
+    else macdBuyLabel = 'รอจังหวะงัดขึ้น';
+  }
+  const stage3Status = stage3Pass ? 'pass' : macdObj.aboveSignal ? 'warn' : 'fail';
+
+  // Manual Buy Target hit
+  const manualBuyHit = Boolean(rules.manualBuyUsd && price <= rules.manualBuyUsd);
+
+  // Hunter Score (0 - 100)
+  let score = 0;
+  // EMA 200 (30 pts)
+  if (price >= ema200) {
+    score += distEma200Pct <= 6 ? 30 : 22;
+  } else if (distEma200Pct > -1.5) {
+    score += 10;
+  }
+  // Pullback sweet spot (25 pts)
+  if (inPullbackZone) score += 25;
+  else if (pullbackPct > 0 && pullbackPct < rules.pullbackMin) score += 12;
+  else if (pullbackPct > rules.pullbackMax && pullbackPct <= rules.pullbackMax * 1.5) score += 10;
+
+  // RSI Pullback zone (20 pts)
+  if (inRsiBuyZone) score += 20;
+  else if (rsi < rules.rsiBuyMin && rsi >= 22) score += 14;
+  else if (rsi > rules.rsiBuyMax && rsi <= 60) score += 10;
+
+  // MACD Trigger (25 pts)
+  if (macdObj.freshBullCross) score += 25;
+  else if (stage3Pass) score += 20;
+  else if (macdObj.aboveSignal) score += 12;
+  score = Math.min(100, Math.round(score));
+
+  // Sell / Exit Conditions
+  const sellReasons = [];
+  if (rsi >= rules.rsiSellMin) {
+    sellReasons.push(`RSI(14) สูง ${rsi.toFixed(1)} (≥ ${rules.rsiSellMin} Overbought)`);
+  }
+  if (rules.macdSellMode === 'bearish_cross' && macdObj.freshBearCross) {
+    sellReasons.push('MACD ตัดลงใต้ Signal (Bearish Cross)');
+  } else if (rules.macdSellMode === 'hist_falling' && macdObj.histFalling && rsi >= rules.rsiSellMin - 5) {
+    sellReasons.push('MACD อ่อนแรงร่วมกับ RSI สูง');
+  }
+  if (rules.manualSellUsd && price >= rules.manualSellUsd) {
+    sellReasons.push(`ราคาถึงเป้าขายที่ตั้งไว้ ($${rules.manualSellUsd.toFixed(0)})`);
+  }
+
+  // Position-based TP / SL check
+  let positionPnlPct = null;
+  if (position && position.entryUsd > 0) {
+    positionPnlPct = ((price - position.entryUsd) / position.entryUsd) * 100;
+    if (positionPnlPct >= rules.tpPct) {
+      sellReasons.push(`ถึงเป้ากำไร TP ไม้ที่ถือ (+${positionPnlPct.toFixed(2)}% ≥ +${rules.tpPct}%)`);
+    } else if (positionPnlPct <= -rules.slPct) {
+      sellReasons.push(`หลุดจุดตัดขาดทุน SL ไม้ที่ถือ (${positionPnlPct.toFixed(2)}% ≤ -${rules.slPct}%)`);
+    }
+  }
+
+  // Overall Signal Determination
+  const buyStagesPassed = (stage1Pass ? 1 : 0) + (stage2Pass ? 1 : 0) + (stage3Pass ? 1 : 0);
+  let signal = 'NEUTRAL';
+  let signalTitle = '⚪ รอดูทิศทาง (NEUTRAL)';
+  let signalDesc = 'ยังไม่เข้าเกณฑ์ซื้อหรือขายที่ตั้งไว้ แนะนำรอราคาสร้างฐานหรือย่อตัวเข้าโซนก่อน';
+
+  if (sellReasons.length > 0) {
+    signal = 'SELL';
+    signalTitle = '🔴 SELL / TAKE PROFIT SIGNAL';
+    signalDesc = sellReasons.join(' • ');
+  } else if ((stage1Pass && stage2Pass && stage3Pass) || manualBuyHit) {
+    signal = 'BUY';
+    signalTitle = '🟢 BUY SIGNAL — เข้าสูตร 3 ด่าน!';
+    signalDesc = manualBuyHit
+      ? `ราคาแตะเป้าซื้อที่ตั้งไว้ ($${rules.manualBuyUsd}) พร้อมพิจารณาทยอยเข้าซื้อ`
+      : `ผ่านครบทั้ง 3 ด่าน (ดูทาง EMA200 • รอย่อ RSI ${rsi.toFixed(1)} • ลั่นไก MACD) พร้อมเข้าซื้อตามแผน`;
+  } else if (stage1Pass && (stage2Pass || stage2Partial || stage3Pass)) {
+    signal = 'WATCH';
+    signalTitle = '🟡 WATCH — รอย่อ/รอลั่นไก';
+    signalDesc = !stage2Pass
+      ? `เทรนด์หลักยังเป็นขาขึ้น (เหนือ EMA200) รอราคาย่อตัวเข้าโซน RSI ${rules.rsiBuyMin}–${rules.rsiBuyMax}`
+      : 'ราคาย่อเข้าโซนสวยแล้ว รอ MACD ลั่นไกงัดขึ้น/ตัดขึ้นเพื่อยืนยันเข้าซื้อ';
+  } else if (!stage1Pass) {
+    signal = 'NEUTRAL';
+    signalTitle = '⚠️ ต่ำกว่า EMA 200 (ระวังขาลง)';
+    signalDesc = `ราคาอยู่ต่ำกว่าเส้น EMA 200 (${distEma200Pct.toFixed(2)}%) สูตร 3 ด่านแนะนำรอให้กลับมายืนเหนือเส้นก่อน`;
+  }
+
+  // Auto Trade Plan (Entry, SL, TP1, TP2)
+  const entryUsd = price;
+  const pctSlUsd = entryUsd * (1 - rules.slPct / 100);
+  const swingSlUsd = recentLow * 0.997;
+  // Choose tighter sensible SL between configured % SL and swing low (never above entry)
+  const slUsd = Math.min(entryUsd * 0.995, Math.max(pctSlUsd, Math.min(swingSlUsd, pctSlUsd * 1.02)));
+  const riskUsd = Math.max(1, entryUsd - slUsd);
+  const tp1Usd = entryUsd * (1 + rules.tpPct / 100);
+  const tp2Usd = Math.max(tp1Usd * 1.015, recentHigh, entryUsd + riskUsd * 2.5);
+  const rr = (tp1Usd - entryUsd) / riskUsd;
+
+  return {
+    price,
+    ema200,
+    ema50,
+    rsi,
+    pullbackPct,
+    distEma200Pct,
+    recentHigh,
+    recentLow,
+    ema200Series,
+    ema50Series,
+    rsiSeries,
+    macdObj,
+    score,
+    signal,
+    signalTitle,
+    signalDesc,
+    buyStagesPassed,
+    stages: [
+      {
+        num: 1,
+        name: 'ด่าน 1 • ดูทาง (EMA 200)',
+        status: stage1Status,
+        pass: stage1Pass,
+        badge: price >= ema200 ? 'ผ่าน (ขาขึ้น)' : 'ต่ำกว่าเส้น',
+        detail: `EMA 200 = $${ema200.toFixed(1)} (ห่าง ${distEma200Pct >= 0 ? '+' : ''}${distEma200Pct.toFixed(2)}%)`
+      },
+      {
+        num: 2,
+        name: 'ด่าน 2 • รอย่อ (Pullback + RSI)',
+        status: stage2Status,
+        pass: stage2Pass,
+        badge: stage2Pass ? 'ผ่านโซนย่อ' : stage2Partial ? 'ใกล้เข้าโซน' : 'ยังไม่ย่อ',
+        detail: `ย่อจาก High -${pullbackPct.toFixed(2)}% • RSI(14) = ${rsi.toFixed(1)}`
+      },
+      {
+        num: 3,
+        name: 'ด่าน 3 • ลั่นไก (MACD 12,26,9)',
+        status: stage3Status,
+        pass: stage3Pass,
+        badge: stage3Pass ? 'ลั่นไก!' : 'รอสัญญาณ',
+        detail: `${macdBuyLabel} (MACD ${macdObj.currMacd.toFixed(2)} / Sig ${macdObj.currSignal.toFixed(2)})`
+      }
+    ],
+    sellReasons,
+    positionPnlPct,
+    plan: {
+      entryUsd,
+      slUsd,
+      tp1Usd,
+      tp2Usd,
+      rr,
+      entryThb: usdToThaiGoldBaht(entryUsd, fxUsdThb),
+      slThb: usdToThaiGoldBaht(slUsd, fxUsdThb),
+      tp1Thb: usdToThaiGoldBaht(tp1Usd, fxUsdThb),
+      tp2Thb: usdToThaiGoldBaht(tp2Usd, fxUsdThb)
+    }
+  };
+}
+
+/* ==========================================================================
+   Browser Application State & Live Data Fetchers
+   ========================================================================== */
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const STORAGE_KEYS = {
+    rules: 'gold_hunter_rules_v1',
+    position: 'gold_hunter_position_v1',
+    appsScriptUrl: 'gold_hunter_gas_url_v1',
+    alertLog: 'gold_hunter_log_v1',
+    sound: 'gold_hunter_sound_v1',
+    viewMode: 'gold_hunter_view_mode_v1'
+  };
+
+  const state = {
+    activeTf: '4h',
+    unit: 'USD', // USD | THB
+    chartMode: 'hunter', // hunter | tv
+    viewMode: localStorage.getItem(STORAGE_KEYS.viewMode) || (window.innerWidth <= 720 ? 'mobile' : 'desktop'),
+    isFullscreen: false,
+    showSubcharts: true,
+    visibleCount: 55,
+    panOffset: 0, // 0 = latest candle on right
+    isDragging: false,
+    dragStartX: 0,
+    dragStartOffset: 0,
+    pinchStartDist: 0,
+    pinchStartCount: 55,
+    fxUsdThb: 34.0,
+    globalSource: 'Binance PAXG',
+    thaiGold: null,
+    candlesByTf: {},
+    analysisByTf: {},
+    rules: loadJson(STORAGE_KEYS.rules, { ...DEFAULT_RULES }),
+    position: loadJson(STORAGE_KEYS.position, null),
+    appsScriptUrl: localStorage.getItem(STORAGE_KEYS.appsScriptUrl) || DEFAULT_APPS_SCRIPT_URL,
+    alertLog: loadJson(STORAGE_KEYS.alertLog, []),
+    soundEnabled: localStorage.getItem(STORAGE_KEYS.sound) !== 'false',
+    lastAlertSigByTf: {},
+    hoverIdx: null,
+    countdown: 30
+  };
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {}
+  }
+
+  function fmtUsd(n, digits = 2) {
+    if (n == null || Number.isNaN(n)) return '—';
+    return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function fmtThb(n) {
+    if (n == null || Number.isNaN(n)) return '—';
+    return '฿' + Math.round(Number(n)).toLocaleString('th-TH');
+  }
+
+  function fmtDisplayPrice(usdVal) {
+    return state.unit === 'THB' ? fmtThb(usdToThaiGoldBaht(usdVal, state.fxUsdThb)) : fmtUsd(usdVal, 2);
+  }
+
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3800);
+  }
+
+  function playAlertTone(isBuy) {
+    if (!state.soundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const notes = isBuy ? [523.25, 659.25, 783.99] : [659.25, 523.25, 440.0];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.12);
+        osc.stop(ctx.currentTime + i * 0.12 + 0.26);
+      });
+    } catch {}
+  }
+
+  /* ---- Data Fetching (Timeout-Protected + Thailand-Safe Multi-Source Fallback) ---- */
+
+  async function fetchWithTimeout(url, timeoutMs = 5000) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      return await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function mapBinanceRows(rows) {
+    return rows.map((r) => ({
+      time: Number(r[0]),
+      open: parseFloat(r[1]),
+      high: parseFloat(r[2]),
+      low: parseFloat(r[3]),
+      close: parseFloat(r[4]),
+      volume: parseFloat(r[5])
+    }));
+  }
+
+  async function fetchCandlesFromAppsScript(tfObj) {
+    const url = `${state.appsScriptUrl}?action=intl_quote&symbol=GC=F&range=1y`;
+    const res = await fetchWithTimeout(url, 10000);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const hist = Array.isArray(json.history) ? json.history : [];
+    if (hist.length < 30) return null;
+
+    // Build clean OHLC candles from COMEX GC=F daily/close series
+    const candles = hist.map((pt, idx) => {
+      const close = Number(pt.value);
+      const prev = idx > 0 ? Number(hist[idx - 1].value) : close;
+      const open = prev;
+      const spread = Math.max(Math.abs(close - open) * 0.35, close * 0.0025);
+      const high = Math.max(open, close) + spread;
+      const low = Math.min(open, close) - spread;
+      const ts = Date.parse(pt.date) || (Date.now() - (hist.length - idx) * 86400000);
+      return { time: ts, open, high, low, close, volume: 0 };
+    });
+
+    // Append live latest price if newer
+    if (json.price && Number(json.price) > 0) {
+      const last = candles[candles.length - 1];
+      const liveP = Number(json.price);
+      if (Math.abs(liveP - last.close) > 0.01) {
+        last.close = liveP;
+        last.high = Math.max(last.high, liveP);
+        last.low = Math.min(last.low, liveP);
+      }
+    }
+    state.globalSource = `COMEX GC=F (Google Apps Script${tfObj.id !== '1d' ? ' • 1D' : ''})`;
+    return candles.slice(-260);
+  }
+
+  async function fetchCandlesForTf(tfObj) {
+    const errors = [];
+
+    // 1. Binance Vision PAXGUSDT (global, CORS *)
+    try {
+      const res = await fetchWithTimeout(
+        `https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=${tfObj.binance}&limit=260`,
+        4500
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length >= 30) {
+          state.globalSource = 'Binance PAXG (Spot)';
+          return mapBinanceRows(rows);
+        }
+      }
+    } catch (e) { errors.push('binance.vision'); }
+
+    // 2. Binance Main PAXGUSDT (often works directly in Thailand)
+    try {
+      const res = await fetchWithTimeout(
+        `https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=${tfObj.binance}&limit=260`,
+        4500
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length >= 30) {
+          state.globalSource = 'Binance PAXG (Spot)';
+          return mapBinanceRows(rows);
+        }
+      }
+    } catch (e) { errors.push('binance.com'); }
+
+    // 3. Coinbase Exchange PAXG-USD (US-regulated, CORS *, rarely blocked in TH)
+    const cbGran = { '5m': 300, '15m': 900, '30m': 900, '1h': 3600, '4h': 21600, '1d': 86400, '1w': 86400 }[tfObj.id];
+    if (cbGran) {
+      try {
+        const res = await fetchWithTimeout(
+          `https://api.exchange.coinbase.com/products/PAXG-USD/candles?granularity=${cbGran}`,
+          4500
+        );
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length >= 30) {
+            state.globalSource = 'Coinbase PAXG/USD';
+            // Coinbase returns [time_sec, low, high, open, close, vol] newest-first
+            return rows
+              .slice(0, 260)
+              .reverse()
+              .map((r) => ({
+                time: Number(r[0]) * 1000,
+                low: parseFloat(r[1]),
+                high: parseFloat(r[2]),
+                open: parseFloat(r[3]),
+                close: parseFloat(r[4]),
+                volume: parseFloat(r[5])
+              }));
+          }
+        }
+      } catch (e) { errors.push('coinbase'); }
+    }
+
+    // 4. Bitget PAXGUSDT (CORS *)
+    const bgGran = { '5m': '5min', '15m': '15min', '30m': '30min', '1h': '1h', '4h': '4h', '1d': '1day', '1w': '1week' }[tfObj.id];
+    if (bgGran) {
+      try {
+        const res = await fetchWithTimeout(
+          `https://api.bitget.com/api/v2/spot/market/candles?symbol=PAXGUSDT&granularity=${bgGran}&limit=260`,
+          4500
+        );
+        if (res.ok) {
+          const json = await res.json();
+          const rows = json && Array.isArray(json.data) ? json.data : [];
+          if (rows.length >= 30) {
+            state.globalSource = 'Bitget PAXG/USDT';
+            return rows.map((r) => ({
+              time: Number(r[0]),
+              open: parseFloat(r[1]),
+              high: parseFloat(r[2]),
+              low: parseFloat(r[3]),
+              close: parseFloat(r[4]),
+              volume: parseFloat(r[5])
+            }));
+          }
+        }
+      } catch (e) { errors.push('bitget'); }
+    }
+
+    // 5. Kraken PAXGUSD
+    try {
+      const kRes = await fetchWithTimeout(
+        `https://api.kraken.com/0/public/OHLC?pair=PAXGUSD&interval=${tfObj.kraken}`,
+        4500
+      );
+      if (kRes.ok) {
+        const kJson = await kRes.json();
+        const pairKey = Object.keys(kJson.result || {}).find((k) => k !== 'last');
+        const rows = (kJson.result && kJson.result[pairKey]) || [];
+        if (rows.length >= 30) {
+          state.globalSource = 'Kraken PAXG/USD';
+          return rows.slice(-260).map((r) => ({
+            time: Number(r[0]) * 1000,
+            open: parseFloat(r[1]),
+            high: parseFloat(r[2]),
+            low: parseFloat(r[3]),
+            close: parseFloat(r[4]),
+            volume: parseFloat(r[6])
+          }));
+        }
+      }
+    } catch (e) { errors.push('kraken'); }
+
+    // 6. Final Thailand-Safe Fallback: Google Apps Script Yahoo Finance COMEX GC=F (never blocked!)
+    try {
+      const gasCandles = await fetchCandlesFromAppsScript(tfObj);
+      if (gasCandles && gasCandles.length >= 30) {
+        return gasCandles;
+      }
+    } catch (e) { errors.push('apps-script'); }
+
+    throw new Error(`ไม่สามารถดึงกราฟทองได้ (${errors.join(', ')})`);
+  }
+
+  async function fetchFxUsdThb() {
+    try {
+      const res = await fetchWithTimeout('https://api.frankfurter.dev/v1/latest?from=USD&to=THB', 4500);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.rates && json.rates.THB) {
+          state.fxUsdThb = Number(json.rates.THB);
+          return;
+        }
+      }
+    } catch {}
+    // Fallback via Apps Script
+    try {
+      const res = await fetchWithTimeout(`${state.appsScriptUrl}?action=fx_rates`, 6000);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.rates && json.rates.USD) {
+          state.fxUsdThb = Number(json.rates.USD);
+        }
+      }
+    } catch {}
+  }
+
+  async function fetchThaiGold() {
+    try {
+      const res = await fetchWithTimeout('https://api.chnwt.dev/thai-gold-api/latest', 5000);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.status === 'success' && json.response) {
+          state.thaiGold = json.response;
+        }
+      }
+    } catch {}
+  }
+
+  async function refreshAllData(showToastOnDone = false) {
+    const statusText = document.getElementById('liveStatusText');
+    statusText.textContent = 'กำลังอัปเดต...';
+
+    try {
+      // Load FX & Thai Gold in parallel WITHOUT blocking the primary chart candles!
+      const metaPromise = Promise.all([fetchFxUsdThb(), fetchThaiGold()]).then(() => {
+        renderPrices();
+        if (state.candlesByTf[state.activeTf]) {
+          state.analysisByTf[state.activeTf] = analyzeGoldHunter(
+            state.candlesByTf[state.activeTf],
+            state.rules,
+            state.position,
+            state.fxUsdThb
+          );
+          renderVerdictAndPlan();
+          renderCharts();
+          renderPositionSummary();
+        }
+      });
+
+      const activeTfObj = TIMEFRAMES.find((t) => t.id === state.activeTf) || TIMEFRAMES[4];
+      const activeCandles = await fetchCandlesForTf(activeTfObj);
+      state.candlesByTf[activeTfObj.id] = activeCandles;
+      state.analysisByTf[activeTfObj.id] = analyzeGoldHunter(
+        activeCandles,
+        state.rules,
+        state.position,
+        state.fxUsdThb
+      );
+
+      renderPrices();
+      renderVerdictAndPlan();
+      renderCharts();
+      renderPositionSummary();
+
+      await metaPromise;
+
+      // Scan all other timeframes in background
+      await Promise.all(
+        TIMEFRAMES.filter((t) => t.id !== activeTfObj.id).map(async (tf) => {
+          try {
+            const c = await fetchCandlesForTf(tf);
+            state.candlesByTf[tf.id] = c;
+            state.analysisByTf[tf.id] = analyzeGoldHunter(c, state.rules, state.position, state.fxUsdThb);
+          } catch {}
+        })
+      );
+
+      renderMtfScanner();
+      checkAndRecordLiveAlert(state.activeTf);
+
+      const nowStr = new Date().toLocaleTimeString('th-TH', { hour12: false });
+      statusText.textContent = `LIVE • ${nowStr}`;
+      state.countdown = 30;
+      if (showToastOnDone) showToast('อัปเดตราคาทองโลก & ทองไทยเรียบร้อย', 'success');
+    } catch (err) {
+      statusText.textContent = 'เชื่อมต่อขัดข้อง';
+      const ohlcEl = document.getElementById('hoverOhlc');
+      if (ohlcEl) ohlcEl.textContent = `⚠️ ${err.message} — กดปุ่ม ↻ รีเฟรช เพื่อลองใหม่`;
+      showToast(`ดึงข้อมูลไม่สำเร็จ: ${err.message}`, 'error');
+    }
+  }
+
+  /* ---- Rendering ---- */
+
+  function renderPrices() {
+    const candles = state.candlesByTf[state.activeTf] || state.candlesByTf['1h'] || [];
+    const dailyCandles = state.candlesByTf['1d'];
+    document.getElementById('globalSourceTag').textContent = state.globalSource;
+    document.getElementById('fxUsdThb').textContent = `฿${state.fxUsdThb.toFixed(2)}`;
+
+    if (candles.length > 0) {
+      const latest = candles[candles.length - 1];
+      const price = latest.close;
+      let refOpen = candles[Math.max(0, candles.length - 2)].close;
+      let high24 = latest.high;
+      let low24 = latest.low;
+      if (dailyCandles && dailyCandles.length >= 2) {
+        refOpen = dailyCandles[dailyCandles.length - 2].close;
+        high24 = dailyCandles[dailyCandles.length - 1].high;
+        low24 = dailyCandles[dailyCandles.length - 1].low;
+      } else {
+        const recent = candles.slice(-24);
+        high24 = Math.max(...recent.map((c) => c.high));
+        low24 = Math.min(...recent.map((c) => c.low));
+      }
+
+      const diff = price - refOpen;
+      const pct = refOpen > 0 ? (diff / refOpen) * 100 : 0;
+
+      document.getElementById('xauPrice').textContent = fmtUsd(price, 2);
+      const chEl = document.getElementById('xauChange');
+      chEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+      chEl.className = `price-change mono ${diff >= 0 ? 'up' : 'down'}`;
+
+      document.getElementById('xauHigh').textContent = fmtUsd(high24, 2);
+      document.getElementById('xauLow').textContent = fmtUsd(low24, 2);
+
+      // Estimated Thai Gold from live Spot
+      const estThai = usdToThaiGoldBaht(price, state.fxUsdThb);
+      document.getElementById('thaiSpotEst').textContent = fmtThb(estThai);
+    }
+
+    if (state.thaiGold && state.thaiGold.price) {
+      const p = state.thaiGold.price;
+      document.getElementById('thaiUpdateRound').textContent =
+        `${state.thaiGold.update_date || ''} ${state.thaiGold.update_time || ''}`.trim() || 'สมาคมค้าทองคำ';
+      document.getElementById('thaiBarBuy').textContent = `฿${p.gold_bar?.buy || '—'}`;
+      document.getElementById('thaiBarSell').textContent = `฿${p.gold_bar?.sell || '—'}`;
+      document.getElementById('thaiOrnBuy').textContent = `฿${p.gold?.buy || '—'}`;
+      document.getElementById('thaiOrnSell').textContent = `฿${p.gold?.sell || '—'}`;
+    }
+  }
+
+  function renderMtfScanner() {
+    const grid = document.getElementById('mtfGrid');
+    grid.innerHTML = '';
+    TIMEFRAMES.forEach((tf) => {
+      const a = state.analysisByTf[tf.id];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `mtf-card ${tf.id === state.activeTf ? 'active' : ''}`;
+      let sigClass = 'sig-neutral';
+      let sigText = 'กำลังสแกน...';
+      let metaText = tf.desc;
+      if (a) {
+        if (a.signal === 'BUY') { sigClass = 'sig-buy'; sigText = '🟢 BUY'; }
+        else if (a.signal === 'SELL') { sigClass = 'sig-sell'; sigText = '🔴 SELL'; }
+        else if (a.signal === 'WATCH') { sigClass = 'sig-watch'; sigText = '🟡 WATCH'; }
+        else { sigClass = 'sig-neutral'; sigText = '⚪ WAIT'; }
+        metaText = `RSI ${a.rsi.toFixed(0)} • ${a.score} คะแนน`;
+      }
+      card.innerHTML = `
+        <div class="mtf-top">
+          <span class="mono">${tf.label}</span>
+          <span class="mtf-sig ${sigClass}">${sigText}</span>
+        </div>
+        <div class="mtf-meta">${metaText}</div>
+      `;
+      card.addEventListener('click', () => selectTimeframe(tf.id));
+      grid.appendChild(card);
+    });
+  }
+
+  function renderVerdictAndPlan() {
+    const a = state.analysisByTf[state.activeTf];
+    if (!a) return;
+
+    const tfObj = TIMEFRAMES.find((t) => t.id === state.activeTf);
+    document.getElementById('verdictTfLabel').textContent = tfObj ? `${tfObj.label} (${tfObj.desc})` : state.activeTf;
+    document.getElementById('hunterScore').textContent = a.score;
+
+    const badge = document.getElementById('verdictBadge');
+    badge.textContent = a.signalTitle;
+    badge.className = `verdict-badge ${a.signal === 'BUY' ? 'buy' : a.signal === 'SELL' ? 'sell' : a.signal === 'WATCH' ? 'watch' : ''}`;
+    document.getElementById('verdictDesc').textContent = a.signalDesc;
+
+    // 3 Stages
+    const list = document.getElementById('stagesList');
+    list.innerHTML = a.stages
+      .map(
+        (s) => `
+        <div class="stage-item ${s.status}">
+          <div>
+            <div class="stage-title">${s.name}</div>
+            <div class="stage-detail">${s.detail}</div>
+          </div>
+          <span class="stage-pill ${s.status}">${s.badge}</span>
+        </div>`
+      )
+      .join('');
+
+    // Sell Status
+    const sellDetail = document.getElementById('sellStatusDetail');
+    sellDetail.textContent =
+      a.sellReasons.length > 0
+        ? `เข้าเงื่อนไขขายแล้ว: ${a.sellReasons.join(' • ')}`
+        : `ยังไม่เกิดสัญญาณขาย (RSI ปัจจุบัน ${a.rsi.toFixed(1)} / เกณฑ์ขาย ≥ ${state.rules.rsiSellMin})`;
+
+    // Plan
+    document.getElementById('planEntryUsd').textContent = fmtUsd(a.plan.entryUsd, 2);
+    document.getElementById('planEntryThb').textContent = fmtThb(a.plan.entryThb);
+    document.getElementById('planSlUsd').textContent = fmtUsd(a.plan.slUsd, 2);
+    document.getElementById('planSlThb').textContent = fmtThb(a.plan.slThb);
+    document.getElementById('planTp1Usd').textContent = fmtUsd(a.plan.tp1Usd, 2);
+    document.getElementById('planTp1Thb').textContent = fmtThb(a.plan.tp1Thb);
+    document.getElementById('planTp2Usd').textContent = fmtUsd(a.plan.tp2Usd, 2);
+    document.getElementById('planTp2Thb').textContent = fmtThb(a.plan.tp2Thb);
+    document.getElementById('planRR').textContent = `1 : ${a.plan.rr.toFixed(2)}`;
+
+    // Subchart labels
+    document.getElementById('lblRsiBuyZone').textContent = `${state.rules.rsiBuyMin}–${state.rules.rsiBuyMax}`;
+    document.getElementById('lblRsiSellZone').textContent = `≥ ${state.rules.rsiSellMin}`;
+    document.getElementById('currRsiVal').textContent = `RSI: ${a.rsi.toFixed(2)}`;
+    document.getElementById('currMacdVal').textContent = `MACD: ${a.macdObj.currMacd.toFixed(2)} | Sig: ${a.macdObj.currSignal.toFixed(2)}`;
+  }
+
+  /* ---- Interactive HiDPI Canvas Charts (Pan + Zoom + ResizeObserver) ---- */
+
+  function setupCanvas(canvas, customHeight = null) {
+    const dpr = window.devicePixelRatio || 1;
+    const parent = canvas.parentElement;
+    const rawW = parent ? parent.clientWidth : canvas.getBoundingClientRect().width;
+    const w = Math.max(240, Math.floor(rawW));
+    const h = customHeight || parseInt(canvas.getAttribute('height'), 10) || 260;
+    canvas.style.height = `${h}px`;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function getVisibleWindow(candles) {
+    const total = candles.length;
+    const count = Math.max(18, Math.min(total, state.visibleCount));
+    const maxOffset = Math.max(0, total - count);
+    state.panOffset = Math.max(0, Math.min(maxOffset, Math.round(state.panOffset)));
+    const endIdx = total - state.panOffset;
+    const startIdx = Math.max(0, endIdx - count);
+    return { startIdx, endIdx, count: endIdx - startIdx };
+  }
+
+  function updateZoomBadge(count) {
+    const badge = document.getElementById('zoomStatusBadge');
+    if (!badge) return;
+    badge.textContent = state.panOffset > 0 ? `แสดง ${count} แท่ง (ย้อนหลัง -${state.panOffset})` : `แสดง ${count} แท่งล่าสุด`;
+  }
+
+  function updateOhlcReadout(absIdx) {
+    const ohlcEl = document.getElementById('hoverOhlc');
+    const candles = state.candlesByTf[state.activeTf];
+    const a = state.analysisByTf[state.activeTf];
+    if (!ohlcEl || !candles || !a || !candles.length) return;
+    const idx = Math.max(0, Math.min(candles.length - 1, absIdx != null ? absIdx : candles.length - 1));
+    const c = candles[idx];
+    const dt = new Date(c.time).toLocaleString('th-TH', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    const cls = c.close >= c.open ? 'ohlc-up' : 'ohlc-down';
+    ohlcEl.innerHTML = `
+      <span class="ohlc-chip">🕒 <strong>${dt}</strong></span>
+      <span class="ohlc-chip"><b>เปิด</b> ${fmtDisplayPrice(c.open)}</span>
+      <span class="ohlc-chip"><b>สูง</b> <span class="ohlc-up">${fmtDisplayPrice(c.high)}</span></span>
+      <span class="ohlc-chip"><b>ต่ำ</b> <span class="ohlc-down">${fmtDisplayPrice(c.low)}</span></span>
+      <span class="ohlc-chip"><b>ปิด</b> <strong class="${cls}">${fmtDisplayPrice(c.close)}</strong></span>
+      <span class="ohlc-chip"><b>EMA200</b> <span class="ohlc-gold">${fmtDisplayPrice(a.ema200Series[idx])}</span></span>
+      <span class="ohlc-chip"><b>RSI</b> ${a.rsiSeries[idx].toFixed(1)}</span>
+    `;
+  }
+
+  function renderCharts() {
+    if (state.chartMode === 'tv') {
+      renderTradingViewWidget();
+      return;
+    }
+    const candles = state.candlesByTf[state.activeTf];
+    const a = state.analysisByTf[state.activeTf];
+    if (!candles || !a) return;
+
+    const { startIdx, endIdx, count: visibleCount } = getVisibleWindow(candles);
+    updateZoomBadge(visibleCount);
+    const slice = candles.slice(startIdx, endIdx);
+    const ema200Slice = a.ema200Series.slice(startIdx, endIdx);
+    const ema50Slice = a.ema50Series.slice(startIdx, endIdx);
+    const rsiSlice = a.rsiSeries.slice(startIdx, endIdx);
+    const macdSlice = a.macdObj.macd.slice(startIdx, endIdx);
+    const sigSlice = a.macdObj.signal.slice(startIdx, endIdx);
+    const histSlice = a.macdObj.hist.slice(startIdx, endIdx);
+
+    if (state.hoverIdx == null) {
+      updateOhlcReadout(endIdx - 1);
+    }
+
+    const conv = (v) => (state.unit === 'THB' ? usdToThaiGoldBaht(v, state.fxUsdThb) : v);
+
+    // 1. Price Candlestick Chart
+    const priceCanvas = document.getElementById('priceChart');
+    const priceH = state.isFullscreen
+      ? Math.max(240, window.innerHeight - (state.showSubcharts ? 450 : 210))
+      : state.viewMode === 'mobile'
+        ? 310
+        : 380;
+    const { ctx, w, h } = setupCanvas(priceCanvas, priceH);
+    const rightPad = w < 420 ? 58 : 70;
+    const pad = { top: 18, right: rightPad, bottom: 24, left: 8 };
+    const plotW = Math.max(100, w - pad.left - pad.right);
+    const plotH = h - pad.top - pad.bottom;
+
+    const allPrices = [];
+    slice.forEach((c, i) => {
+      allPrices.push(conv(c.high), conv(c.low), conv(ema200Slice[i]), conv(ema50Slice[i]));
+    });
+    if (state.panOffset === 0) {
+      allPrices.push(conv(a.plan.tp1Usd), conv(a.plan.slUsd));
+      if (state.rules.manualBuyUsd) allPrices.push(conv(state.rules.manualBuyUsd));
+      if (state.rules.manualSellUsd) allPrices.push(conv(state.rules.manualSellUsd));
+    }
+
+    let minP = Math.min(...allPrices);
+    let maxP = Math.max(...allPrices);
+    const rangeP = Math.max(1, maxP - minP);
+    minP -= rangeP * 0.06;
+    maxP += rangeP * 0.06;
+
+    const yOf = (val) => pad.top + ((maxP - val) / (maxP - minP)) * plotH;
+    const stepX = plotW / Math.max(1, visibleCount);
+    const xOf = (i) => pad.left + i * stepX + stepX / 2;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Gridlines & Y-axis labels
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillStyle = '#8b95a5';
+    ctx.font = `${w < 420 ? 10 : 11}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'left';
+    for (let g = 0; g <= 4; g++) {
+      const y = pad.top + (plotH / 4) * g;
+      const val = maxP - ((maxP - minP) / 4) * g;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+      const lbl = state.unit === 'THB' ? Math.round(val).toLocaleString('th-TH') : val.toFixed(1);
+      ctx.fillText(lbl, w - pad.right + 5, y + 4);
+    }
+
+    // Horizontal Plan Lines (TP1 / SL / Manual Buy/Sell)
+    const drawHLine = (usdVal, color, label) => {
+      if (!usdVal) return;
+      const y = yOf(conv(usdVal));
+      if (y < pad.top || y > h - pad.bottom) return;
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText(label, pad.left + 6, y - 4);
+      ctx.restore();
+    };
+    drawHLine(a.plan.tp1Usd, '#10b981', `TP1 ${fmtDisplayPrice(a.plan.tp1Usd)}`);
+    drawHLine(a.plan.slUsd, '#ef4444', `SL ${fmtDisplayPrice(a.plan.slUsd)}`);
+    if (state.rules.manualBuyUsd) drawHLine(state.rules.manualBuyUsd, '#ffd166', `BUY ${fmtDisplayPrice(state.rules.manualBuyUsd)}`);
+    if (state.rules.manualSellUsd) drawHLine(state.rules.manualSellUsd, '#fb7185', `SELL ${fmtDisplayPrice(state.rules.manualSellUsd)}`);
+
+    // Candlesticks
+    const bodyW = Math.max(2, stepX * 0.64);
+    slice.forEach((c, i) => {
+      const x = xOf(i);
+      const o = yOf(conv(c.open));
+      const cl = yOf(conv(c.close));
+      const hi = yOf(conv(c.high));
+      const lo = yOf(conv(c.low));
+      const isUp = c.close >= c.open;
+      const color = isUp ? '#10b981' : '#ef4444';
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x, hi);
+      ctx.lineTo(x, lo);
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      const top = Math.min(o, cl);
+      const bh = Math.max(1.5, Math.abs(cl - o));
+      ctx.fillRect(x - bodyW / 2, top, bodyW, bh);
+    });
+
+    // EMA 200 & EMA 50 lines
+    const drawLine = (arr, color, width) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      arr.forEach((v, i) => {
+        const x = xOf(i);
+        const y = yOf(conv(v));
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    };
+    drawLine(ema50Slice, '#38bdf8', 1.4);
+    drawLine(ema200Slice, '#f5b731', 2.0);
+
+    // X-axis time ticks
+    ctx.fillStyle = '#667085';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    const tickCount = w < 420 ? 3 : 5;
+    for (let t = 0; t < tickCount; t++) {
+      const idx = Math.min(slice.length - 1, Math.floor((t / Math.max(1, tickCount - 1)) * (slice.length - 1)));
+      const c = slice[idx];
+      if (!c) continue;
+      const d = new Date(c.time);
+      const lbl = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      ctx.fillText(lbl, Math.max(pad.left + 32, Math.min(w - pad.right - 32, xOf(idx))), h - 6);
+    }
+
+    // Live Current Price Line + Right-Axis Pill
+    const currY = yOf(conv(a.price));
+    if (currY >= pad.top && currY <= h - pad.bottom) {
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, currY);
+      ctx.lineTo(w - pad.right, currY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const pillText = state.unit === 'THB'
+        ? Math.round(conv(a.price)).toLocaleString('th-TH')
+        : conv(a.price).toFixed(1);
+      ctx.fillStyle = '#f5b731';
+      ctx.fillRect(w - pad.right + 2, currY - 9, rightPad - 4, 18);
+      ctx.fillStyle = '#090b10';
+      ctx.font = `bold ${w < 420 ? 9.5 : 10.5}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'left';
+      ctx.fillText(pillText, w - pad.right + 5, currY + 4);
+      ctx.restore();
+    }
+
+    // Hover crosshair
+    if (state.hoverIdx != null && state.hoverIdx >= 0 && state.hoverIdx < slice.length) {
+      const hx = xOf(state.hoverIdx);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.5)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hx, pad.top);
+      ctx.lineTo(hx, h - pad.bottom);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. RSI Chart
+    const rsiCanvas = document.getElementById('rsiChart');
+    const rCtxObj = setupCanvas(rsiCanvas);
+    const rCtx = rCtxObj.ctx;
+    const rw = rCtxObj.w;
+    const rh = rCtxObj.h;
+    const rPad = { top: 8, right: rightPad, bottom: 10, left: 8 };
+    const rPlotH = rh - rPad.top - rPad.bottom;
+    const rY = (v) => rPad.top + ((100 - v) / 100) * rPlotH;
+
+    rCtx.clearRect(0, 0, rw, rh);
+    rCtx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+    rCtx.fillRect(
+      rPad.left,
+      rY(state.rules.rsiBuyMax),
+      rw - rPad.left - rPad.right,
+      rY(state.rules.rsiBuyMin) - rY(state.rules.rsiBuyMax)
+    );
+    rCtx.fillStyle = 'rgba(239, 68, 68, 0.12)';
+    rCtx.fillRect(rPad.left, rY(100), rw - rPad.left - rPad.right, rY(state.rules.rsiSellMin) - rY(100));
+
+    [state.rules.rsiSellMin, 50, state.rules.rsiBuyMin].forEach((lvl) => {
+      const y = rY(lvl);
+      rCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+      rCtx.beginPath();
+      rCtx.moveTo(rPad.left, y);
+      rCtx.lineTo(rw - rPad.right, y);
+      rCtx.stroke();
+      rCtx.fillStyle = '#8b95a5';
+      rCtx.font = '10px "JetBrains Mono", monospace';
+      rCtx.textAlign = 'left';
+      rCtx.fillText(String(lvl), rw - rPad.right + 5, y + 3);
+    });
+
+    rCtx.strokeStyle = '#c084fc';
+    rCtx.lineWidth = 1.7;
+    rCtx.beginPath();
+    rsiSlice.forEach((v, i) => {
+      const x = xOf(i);
+      const y = rY(v);
+      if (i === 0) rCtx.moveTo(x, y);
+      else rCtx.lineTo(x, y);
+    });
+    rCtx.stroke();
+
+    // 3. MACD Chart
+    const macdCanvas = document.getElementById('macdChart');
+    const mCtxObj = setupCanvas(macdCanvas);
+    const mCtx = mCtxObj.ctx;
+    const mw = mCtxObj.w;
+    const mh = mCtxObj.h;
+    const mPad = { top: 10, right: rightPad, bottom: 10, left: 8 };
+    const mPlotH = mh - mPad.top - mPad.bottom;
+    const maxAbsM = Math.max(
+      0.5,
+      ...macdSlice.map(Math.abs),
+      ...sigSlice.map(Math.abs),
+      ...histSlice.map(Math.abs)
+    );
+    const mY = (v) => mPad.top + ((maxAbsM - v) / (2 * maxAbsM)) * mPlotH;
+
+    mCtx.clearRect(0, 0, mw, mh);
+    const zeroY = mY(0);
+    mCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+    mCtx.beginPath();
+    mCtx.moveTo(mPad.left, zeroY);
+    mCtx.lineTo(mw - mPad.right, zeroY);
+    mCtx.stroke();
+
+    histSlice.forEach((v, i) => {
+      const x = xOf(i);
+      const y = mY(v);
+      mCtx.fillStyle = v >= 0 ? 'rgba(16, 185, 129, 0.55)' : 'rgba(239, 68, 68, 0.55)';
+      mCtx.fillRect(x - bodyW / 2, Math.min(y, zeroY), bodyW, Math.max(1, Math.abs(y - zeroY)));
+    });
+
+    const drawMLine = (arr, color) => {
+      mCtx.strokeStyle = color;
+      mCtx.lineWidth = 1.5;
+      mCtx.beginPath();
+      arr.forEach((v, i) => {
+        const x = xOf(i);
+        const y = mY(v);
+        if (i === 0) mCtx.moveTo(x, y);
+        else mCtx.lineTo(x, y);
+      });
+      mCtx.stroke();
+    };
+    drawMLine(macdSlice, '#38bdf8');
+    drawMLine(sigSlice, '#f59e0b');
+  }
+
+  function renderTradingViewWidget() {
+    const mount = document.getElementById('tvWidgetMount');
+    if (!mount) return;
+    const tvIntervals = { '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' };
+    const interval = tvIntervals[state.activeTf] || '240';
+    const key = `OANDA:XAUUSD_${interval}`;
+    if (mount.dataset.tvKey === key) return;
+    mount.dataset.tvKey = key;
+
+    const config = {
+      autosize: true,
+      symbol: 'OANDA:XAUUSD',
+      interval,
+      timezone: 'Asia/Bangkok',
+      theme: 'dark',
+      style: '1',
+      locale: 'th_TH',
+      allow_symbol_change: true,
+      studies: ['STD;EMA', 'STD;RSI', 'STD;MACD'],
+      support_host: 'https://www.tradingview.com'
+    };
+    mount.innerHTML = '';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'tradingview-widget-container';
+    wrapper.style.height = '100%';
+    wrapper.style.width = '100%';
+    const inner = document.createElement('div');
+    inner.className = 'tradingview-widget-container__widget';
+    inner.style.height = '100%';
+    inner.style.width = '100%';
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.textContent = JSON.stringify(config);
+    wrapper.appendChild(inner);
+    wrapper.appendChild(script);
+    mount.appendChild(wrapper);
+  }
+
+  function zoomChart(factor) {
+    const candles = state.candlesByTf[state.activeTf];
+    if (!candles) return;
+    state.visibleCount = Math.max(20, Math.min(candles.length, Math.round(state.visibleCount * factor)));
+    state.hoverIdx = null;
+    renderCharts();
+  }
+
+  function panChart(deltaCandles) {
+    const candles = state.candlesByTf[state.activeTf];
+    if (!candles) return;
+    state.panOffset += deltaCandles;
+    state.hoverIdx = null;
+    renderCharts();
+  }
+
+  function resetChartView() {
+    state.visibleCount = 55;
+    state.panOffset = 0;
+    state.hoverIdx = null;
+    renderCharts();
+  }
+
+  function bindChartInteractions() {
+    const canvas = document.getElementById('priceChart');
+    const wrap = document.getElementById('priceChartWrap');
+
+    const inspectAt = (clientX) => {
+      const candles = state.candlesByTf[state.activeTf];
+      if (!candles || !candles.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const { startIdx, count } = getVisibleWindow(candles);
+      const rightPad = rect.width < 420 ? 58 : 70;
+      const plotW = Math.max(100, rect.width - rightPad - 8);
+      const relX = clientX - rect.left - 8;
+      const idx = Math.max(0, Math.min(count - 1, Math.floor((relX / plotW) * count)));
+      state.hoverIdx = idx;
+      updateOhlcReadout(startIdx + idx);
+      renderCharts();
+    };
+
+    const touchDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
+    // Mouse Drag (Pan) & Hover (Crosshair)
+    canvas.addEventListener('mousedown', (e) => {
+      state.isDragging = true;
+      state.dragStartX = e.clientX;
+      state.dragStartOffset = state.panOffset;
+    });
+    window.addEventListener('mouseup', () => {
+      state.isDragging = false;
+    });
+    canvas.addEventListener('mousemove', (e) => {
+      if (state.isDragging) {
+        const rect = canvas.getBoundingClientRect();
+        const pxPerBar = Math.max(3, (rect.width - 70) / state.visibleCount);
+        const dx = e.clientX - state.dragStartX;
+        state.panOffset = state.dragStartOffset + Math.round(dx / pxPerBar);
+        state.hoverIdx = null;
+        renderCharts();
+      } else {
+        inspectAt(e.clientX);
+      }
+    });
+    canvas.addEventListener('mouseleave', () => {
+      if (!state.isDragging) {
+        state.hoverIdx = null;
+        renderCharts();
+      }
+    });
+
+    // Mouse Wheel Zoom
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        zoomChart(e.deltaY > 0 ? 1.18 : 0.84);
+      },
+      { passive: false }
+    );
+
+    // Touch: 2-Finger Pinch-to-Zoom + 1-Finger Pan & Tap Inspect
+    canvas.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 2) {
+          state.isDragging = false;
+          state.pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+          state.pinchStartCount = state.visibleCount;
+        } else if (e.touches.length === 1) {
+          state.pinchStartDist = 0;
+          state.isDragging = true;
+          state.dragStartX = e.touches[0].clientX;
+          state.dragStartOffset = state.panOffset;
+          inspectAt(e.touches[0].clientX);
+        }
+      },
+      { passive: true }
+    );
+    canvas.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 2 && state.pinchStartDist > 10) {
+          e.preventDefault();
+          const candles = state.candlesByTf[state.activeTf];
+          if (!candles) return;
+          const dist = touchDist(e.touches[0], e.touches[1]);
+          const scale = state.pinchStartDist / Math.max(10, dist);
+          state.visibleCount = Math.max(18, Math.min(candles.length, Math.round(state.pinchStartCount * scale)));
+          state.hoverIdx = null;
+          renderCharts();
+        } else if (state.isDragging && e.touches.length === 1) {
+          const rect = canvas.getBoundingClientRect();
+          const pxPerBar = Math.max(3, (rect.width - 60) / state.visibleCount);
+          const dx = e.touches[0].clientX - state.dragStartX;
+          if (Math.abs(dx) > 6) {
+            state.panOffset = state.dragStartOffset + Math.round(dx / pxPerBar);
+            state.hoverIdx = null;
+            renderCharts();
+          } else {
+            inspectAt(e.touches[0].clientX);
+          }
+        }
+      },
+      { passive: false }
+    );
+    canvas.addEventListener('touchend', () => {
+      state.isDragging = false;
+      state.pinchStartDist = 0;
+    });
+
+    // ResizeObserver ensures canvases always fit container on window resize or Mobile/Desktop/Fullscreen switch
+    if (typeof ResizeObserver !== 'undefined' && wrap) {
+      const ro = new ResizeObserver(() => {
+        window.requestAnimationFrame(() => renderCharts());
+      });
+      ro.observe(wrap);
+    }
+  }
+
+  /* ---- Alerts & Position Tracking ---- */
+
+  function addAlertLog(type, title, detail) {
+    const entry = {
+      id: Date.now(),
+      type,
+      title,
+      detail,
+      time: new Date().toLocaleTimeString('th-TH', { hour12: false })
+    };
+    state.alertLog = [entry, ...state.alertLog].slice(0, 30);
+    saveJson(STORAGE_KEYS.alertLog, state.alertLog);
+    renderAlertLog();
+  }
+
+  function renderAlertLog() {
+    const list = document.getElementById('alertLogList');
+    if (!state.alertLog.length) {
+      list.innerHTML = '<div class="empty-log">ยังไม่มีประวัติแจ้งเตือนในเซสชันนี้</div>';
+      return;
+    }
+    list.innerHTML = state.alertLog
+      .map(
+        (item) => `
+        <div class="log-item ${item.type}">
+          <div class="log-head">
+            <span>${item.title}</span>
+            <span class="log-time mono">${item.time}</span>
+          </div>
+          <div>${item.detail}</div>
+        </div>`
+      )
+      .join('');
+  }
+
+  function checkAndRecordLiveAlert(tfId) {
+    const a = state.analysisByTf[tfId];
+    if (!a) return;
+    if (a.signal !== 'BUY' && a.signal !== 'SELL') return;
+
+    const sigKey = `${tfId}_${a.signal}_${Math.round(a.price / 2)}`;
+    if (state.lastAlertSigByTf[tfId] === sigKey) return;
+    state.lastAlertSigByTf[tfId] = sigKey;
+
+    const title = a.signal === 'BUY' ? `🟢 BUY GOLD (${tfId.toUpperCase()})` : `🔴 SELL GOLD (${tfId.toUpperCase()})`;
+    const detail = `${fmtUsd(a.price, 2)} (~${fmtThb(a.plan.entryThb)}) • ${a.signalDesc}`;
+    addAlertLog(a.signal.toLowerCase(), title, detail);
+    playAlertTone(a.signal === 'BUY');
+    showToast(`${title}: ${fmtUsd(a.price, 2)}`, a.signal === 'BUY' ? 'success' : 'error');
+
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body: detail, icon: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23141720%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23090B10%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22gold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFE082%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23F5B731%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23C88719%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23bg%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22184%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gold%29%22%20stroke-width%3D%2214%22%20opacity%3D%220.25%22/%3E%0A%20%20%3Cpath%20d%3D%22M132%20332%20L212%20246%20L272%20288%20L374%20170%22%20fill%3D%22none%22%20stroke%3D%22url%28%23gold%29%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%3Cpolygon%20points%3D%22384%2C158%20332%2C166%20374%2C210%22%20fill%3D%22url%28%23gold%29%22/%3E%0A%20%20%3Crect%20x%3D%22148%22%20y%3D%22360%22%20width%3D%22216%22%20height%3D%2232%22%20rx%3D%2210%22%20fill%3D%22url%28%23gold%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22272%22%20cy%3D%22288%22%20r%3D%2218%22%20fill%3D%22%2310B981%22%20stroke%3D%22%23090B10%22%20stroke-width%3D%226%22/%3E%0A%3C/svg%3E%0A' });
+    }
+  }
+
+  function renderPositionSummary() {
+    const box = document.getElementById('positionSummary');
+    const a = state.analysisByTf[state.activeTf];
+    if (!state.position || !state.position.entryUsd) {
+      box.textContent = 'ยังไม่ได้บันทึกไม้ที่ถืออยู่ — กรอกราคาทุนด้านบนเพื่อเริ่มติดตาม TP/SL อัตโนมัติ';
+      return;
+    }
+    const entryUsd = state.position.entryUsd;
+    const currUsd = a ? a.price : entryUsd;
+    const pnlPct = ((currUsd - entryUsd) / entryUsd) * 100;
+    const tpUsd = entryUsd * (1 + state.rules.tpPct / 100);
+    const slUsd = entryUsd * (1 - state.rules.slPct / 100);
+    const cls = pnlPct >= 0 ? 'pos-pnl-up' : 'pos-pnl-down';
+    box.innerHTML = `
+      ต้นทุน: <strong class="mono">${fmtUsd(entryUsd, 2)}</strong> (${fmtThb(usdToThaiGoldBaht(entryUsd, state.fxUsdThb))})<br/>
+      กำไร/ขาดทุนปัจจุบัน: <span class="mono ${cls}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</span><br/>
+      เป้าขาย TP: <strong class="mono">${fmtUsd(tpUsd, 2)}</strong> • จุดคัต SL: <strong class="mono">${fmtUsd(slUsd, 2)}</strong>
+    `;
+  }
+
+  /* ---- Google Apps Script & LINE OA Integration ---- */
+
+  async function postAppsScript(payload) {
+    const url = state.appsScriptUrl.trim();
+    if (!url) throw new Error('กรุณาระบุ Google Apps Script Web App URL ก่อน');
+    // Omit Content-Type header to avoid CORS OPTIONS preflight on Google Apps Script
+    const res = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return { status: res.ok ? 'ok' : 'error', raw: text };
+    }
+  }
+
+  async function pushSignalToLine() {
+    const a = state.analysisByTf[state.activeTf];
+    if (!a) return showToast('ยังไม่มีข้อมูลสัญญาณสำหรับส่ง', 'error');
+
+    const thaiSell = state.thaiGold?.price?.gold_bar?.sell || fmtThb(a.plan.entryThb);
+    const message = [
+      `🏆 GOLD HUNTER ALERT (${state.activeTf.toUpperCase()})`,
+      `${a.signalTitle} (Score ${a.score}/100)`,
+      `━━━━━━━━━━━━━━━━━━`,
+      `🌍 ทองโลก XAU/USD: ${fmtUsd(a.price, 2)}`,
+      `🇹🇭 ทองแท่งไทย 96.5%: ${thaiSell} บาท`,
+      `📊 EMA200: ${fmtUsd(a.ema200, 1)} | RSI(14): ${a.rsi.toFixed(1)}`,
+      `━━━━━━━━━━━━━━━━━━`,
+      `🎯 แผนเทรดอัตโนมัติ:`,
+      `• Entry: ${fmtUsd(a.plan.entryUsd, 2)} (${fmtThb(a.plan.entryThb)})`,
+      `• Stop Loss: ${fmtUsd(a.plan.slUsd, 2)} (${fmtThb(a.plan.slThb)})`,
+      `• Take Profit 1: ${fmtUsd(a.plan.tp1Usd, 2)} (${fmtThb(a.plan.tp1Thb)})`,
+      `• Take Profit 2: ${fmtUsd(a.plan.tp2Usd, 2)} (${fmtThb(a.plan.tp2Thb)})`,
+      `📝 ${a.signalDesc}`
+    ].join('\n');
+
+    try {
+      const json = await postAppsScript({ action: 'gold_push_signal', message });
+      if (json.status === 'success' || json.ok) {
+        showToast('ส่งสัญญาณทองคำเข้า LINE OA เรียบร้อย!', 'success');
+        addAlertLog(a.signal === 'SELL' ? 'sell' : 'buy', '💬 ส่งเข้า LINE OA แล้ว', `${a.signalTitle} @ ${fmtUsd(a.price, 2)}`);
+      } else {
+        // Fallback info if user is still on legacy stock-alert-pwa v2.1 script
+        showToast(
+          'Apps Script เดิมยังไม่มี action gold_push_signal — แนะนำวาง GoldHunterAlert.gs หรือใช้ปุ่มส่งเข้า Watchlist',
+          'error'
+        );
+      }
+    } catch (err) {
+      showToast(`ส่ง LINE OA ไม่สำเร็จ: ${err.message}`, 'error');
+    }
+  }
+
+  async function syncPlanToWatchlist() {
+    const a = state.analysisByTf[state.activeTf];
+    if (!a) return;
+    try {
+      const payload = {
+        action: 'add',
+        symbol: 'GC=F',
+        type: 'ETF',
+        name: `Gold Hunter (${state.activeTf.toUpperCase()})`,
+        currentPrice: Number(a.price.toFixed(2)),
+        buyTarget: Number((state.rules.manualBuyUsd || a.plan.entryUsd * 0.995).toFixed(2)),
+        sellTarget: Number((state.rules.manualSellUsd || a.plan.tp1Usd).toFixed(2))
+      };
+      const json = await postAppsScript(payload);
+      showToast(`ส่งแผนทองคำเข้า Google Sheet Watchlist เรียบร้อย (${json.id || 'OK'})`, 'success');
+    } catch (err) {
+      showToast(`ส่งเข้า Watchlist ไม่สำเร็จ: ${err.message}`, 'error');
+    }
+  }
+
+  async function syncRulesToCloud() {
+    try {
+      const json = await postAppsScript({
+        action: 'gold_save_config',
+        rules: state.rules,
+        position: state.position
+      });
+      if (json.status === 'success' || json.ok) {
+        showToast('ซิงก์หลักการซื้อ-ขายไปยัง LINE OA 24 ชม. เรียบร้อย!', 'success');
+      } else {
+        showToast('บันทึกในเครื่องแล้ว (หากต้องการซิงก์ 24 ชม. ให้ Deploy GoldHunterAlert.gs ในหน้าตั้งค่า LINE OA)', 'info');
+      }
+    } catch (err) {
+      showToast(`ซิงก์ไม่สำเร็จ: ${err.message}`, 'error');
+    }
+  }
+
+  /* ---- UI Event Wiring ---- */
+
+  function selectTimeframe(tfId) {
+    state.activeTf = tfId;
+    state.panOffset = 0;
+    state.hoverIdx = null;
+    document.querySelectorAll('.tf-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tf === tfId);
+    });
+    if (state.candlesByTf[tfId]) {
+      renderVerdictAndPlan();
+      renderCharts();
+      renderMtfScanner();
+      renderPositionSummary();
+    } else {
+      refreshAllData(false);
+    }
+  }
+
+  function applyViewMode(mode) {
+    state.viewMode = mode === 'mobile' ? 'mobile' : 'desktop';
+    localStorage.setItem(STORAGE_KEYS.viewMode, state.viewMode);
+    document.body.classList.toggle('view-mobile', state.viewMode === 'mobile');
+    document.body.classList.toggle('view-desktop', state.viewMode === 'desktop');
+
+    const btn = document.getElementById('btnViewMode');
+    const icon = document.getElementById('viewModeIcon');
+    const label = document.getElementById('viewModeLabel');
+    if (btn && icon && label) {
+      const isMob = state.viewMode === 'mobile';
+      btn.classList.toggle('is-mobile-active', isMob);
+      icon.textContent = isMob ? '💻' : '📱';
+      label.textContent = isMob ? 'สลับโหมดคอม' : 'โหมดมือถือ';
+    }
+    window.requestAnimationFrame(() => renderCharts());
+  }
+
+  function setChartMode(mode) {
+    state.chartMode = mode === 'tv' ? 'tv' : 'hunter';
+    const isTv = state.chartMode === 'tv';
+    document.getElementById('btnChartHunter').classList.toggle('active', !isTv);
+    document.getElementById('btnChartTV').classList.toggle('active', isTv);
+    document.getElementById('hunterChartContainer').hidden = isTv;
+    document.getElementById('tvChartContainer').hidden = !isTv;
+    document.getElementById('zoomControls').style.display = isTv ? 'none' : 'inline-flex';
+    renderCharts();
+  }
+
+  function populateRulesForm() {
+    const r = state.rules;
+    document.getElementById('cfgRequireEma200').checked = Boolean(r.requireEma200);
+    document.getElementById('cfgPullbackMin').value = r.pullbackMin;
+    document.getElementById('cfgPullbackMax').value = r.pullbackMax;
+    document.getElementById('cfgRsiBuyMin').value = r.rsiBuyMin;
+    document.getElementById('cfgRsiBuyMax').value = r.rsiBuyMax;
+    document.getElementById('cfgMacdBuyMode').value = r.macdBuyMode;
+    document.getElementById('cfgManualBuyUsd').value = r.manualBuyUsd || '';
+    document.getElementById('cfgRsiSellMin').value = r.rsiSellMin;
+    document.getElementById('cfgMacdSellMode').value = r.macdSellMode;
+    document.getElementById('cfgTpPct').value = r.tpPct;
+    document.getElementById('cfgSlPct').value = r.slPct;
+    document.getElementById('cfgManualSellUsd').value = r.manualSellUsd || '';
+    document.getElementById('cfgAlertTf').value = r.alertTf || '4h';
+
+    if (state.position) {
+      document.getElementById('posEntryUsd').value = state.position.entryUsd || '';
+      document.getElementById('posEntryThb').value = state.position.entryThb || '';
+    }
+  }
+
+  function readRulesFromForm() {
+    const num = (id, fb) => {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) ? v : fb;
+    };
+    const optNum = (id) => {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) && v > 0 ? v : null;
+    };
+    state.rules = {
+      requireEma200: document.getElementById('cfgRequireEma200').checked,
+      pullbackMin: num('cfgPullbackMin', 0.5),
+      pullbackMax: num('cfgPullbackMax', 8.0),
+      rsiBuyMin: num('cfgRsiBuyMin', 30),
+      rsiBuyMax: num('cfgRsiBuyMax', 52),
+      macdBuyMode: document.getElementById('cfgMacdBuyMode').value,
+      manualBuyUsd: optNum('cfgManualBuyUsd'),
+      rsiSellMin: num('cfgRsiSellMin', 70),
+      macdSellMode: document.getElementById('cfgMacdSellMode').value,
+      tpPct: num('cfgTpPct', 2.5),
+      slPct: num('cfgSlPct', 1.5),
+      manualSellUsd: optNum('cfgManualSellUsd'),
+      alertTf: document.getElementById('cfgAlertTf').value
+    };
+    saveJson(STORAGE_KEYS.rules, state.rules);
+
+    // Re-analyze all cached timeframes immediately
+    Object.keys(state.candlesByTf).forEach((tfId) => {
+      state.analysisByTf[tfId] = analyzeGoldHunter(
+        state.candlesByTf[tfId],
+        state.rules,
+        state.position,
+        state.fxUsdThb
+      );
+    });
+    renderVerdictAndPlan();
+    renderCharts();
+    renderMtfScanner();
+    renderPositionSummary();
+  }
+
+  function buildGasSnippet() {
+    return `// GoldHunterAlert.gs — ระบบแจ้งเตือนทองคำ 3 ด่าน 24 ชม. ผ่าน LINE OA
+// ใส่ Token ของคุณเองใน Google Apps Script (ห้ามแชร์ Token ขึ้น GitHub)
+const LINE_CHANNEL_ACCESS_TOKEN = ''; // <-- ใส่ Channel Access Token
+const LINE_USER_ID = '';              // <-- ใส่ LINE User ID ของคุณ
+
+// ดูไฟล์ฉบับเต็มพร้อมคำสั่ง setupGoldHunterTrigger() ได้ใน apps-script/GoldHunterAlert.gs
+// 1. คัดลอกไฟล์ apps-script/GoldHunterAlert.gs ทั้งหมดไปวางใน Apps Script
+// 2. กด Run ฟังก์ชัน setupGoldHunterTrigger() 1 ครั้ง (เช็กทุก 5 นาที 24 ชม.)
+// 3. Deploy > New deployment > Web app (Execute as: Me, Access: Anyone)`;
+  }
+
+  function init() {
+    applyViewMode(state.viewMode);
+    populateRulesForm();
+    renderAlertLog();
+    bindChartInteractions();
+
+    // Mobile / Desktop View Mode toggle
+    document.getElementById('btnViewMode').addEventListener('click', () => {
+      const next = state.viewMode === 'mobile' ? 'desktop' : 'mobile';
+      applyViewMode(next);
+      showToast(next === 'mobile' ? 'สลับเป็นโหมดมือถือแล้ว 📱' : 'สลับเป็นโหมดคอมพิวเตอร์แล้ว 💻', 'info');
+    });
+
+    // Chart Mode toggle (Hunter 3-Stage vs TradingView)
+    document.getElementById('btnChartHunter').addEventListener('click', () => setChartMode('hunter'));
+    document.getElementById('btnChartTV').addEventListener('click', () => setChartMode('tv'));
+
+    // Fullscreen Chart toggle
+    const toggleFullscreen = (forceState = null) => {
+      state.isFullscreen = forceState != null ? forceState : !state.isFullscreen;
+      const panel = document.getElementById('secChart');
+      const icon = document.getElementById('fullscreenIcon');
+      const label = document.getElementById('fullscreenLabel');
+      panel.classList.toggle('is-fullscreen', state.isFullscreen);
+      document.body.style.overflow = state.isFullscreen ? 'hidden' : '';
+      if (icon && label) {
+        icon.textContent = state.isFullscreen ? '✕' : '⛶';
+        label.textContent = state.isFullscreen ? 'ย่อกลับ' : 'ขยายเต็มจอ';
+      }
+      window.requestAnimationFrame(() => renderCharts());
+    };
+    document.getElementById('btnFullscreenChart').addEventListener('click', () => toggleFullscreen());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.isFullscreen) toggleFullscreen(false);
+    });
+
+    // RSI / MACD subcharts visibility toggle
+    const chkSub = document.getElementById('chkShowSubcharts');
+    if (chkSub) {
+      chkSub.addEventListener('change', () => {
+        state.showSubcharts = chkSub.checked;
+        document.getElementById('subchartsContainer').hidden = !state.showSubcharts;
+        window.requestAnimationFrame(() => renderCharts());
+      });
+    }
+
+    // Chart Pan & Zoom buttons
+    document.getElementById('btnZoomIn').addEventListener('click', () => zoomChart(0.72));
+    document.getElementById('btnZoomOut').addEventListener('click', () => zoomChart(1.38));
+    document.getElementById('btnPanLeft').addEventListener('click', () => panChart(12));
+    document.getElementById('btnPanRight').addEventListener('click', () => panChart(-12));
+    document.getElementById('btnZoomReset').addEventListener('click', () => resetChartView());
+
+    // Timeframe buttons
+    document.querySelectorAll('.tf-tab').forEach((btn) => {
+      btn.addEventListener('click', () => selectTimeframe(btn.dataset.tf));
+    });
+
+    // Unit toggle (USD / THB)
+    document.querySelectorAll('.unit-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.unit = btn.dataset.unit;
+        document.querySelectorAll('.unit-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderCharts();
+      });
+    });
+
+    // Sound toggle
+    const updateSoundBtn = () => {
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔔' : '🔕';
+    };
+    updateSoundBtn();
+    document.getElementById('btnSoundToggle').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      localStorage.setItem(STORAGE_KEYS.sound, String(state.soundEnabled));
+      updateSoundBtn();
+      if (state.soundEnabled && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+      showToast(state.soundEnabled ? 'เปิดเสียงเตือนบนหน้าเว็บแล้ว' : 'ปิดเสียงเตือนแล้ว', 'info');
+    });
+
+    document.getElementById('btnRefresh').addEventListener('click', () => refreshAllData(true));
+    document.getElementById('btnPushLineNow').addEventListener('click', pushSignalToLine);
+    document.getElementById('btnSyncWatchlist').addEventListener('click', syncPlanToWatchlist);
+
+    // Rules Form
+    document.getElementById('rulesForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      readRulesFromForm();
+      showToast('บันทึกหลักการซื้อ-ขายและคำนวณกราฟใหม่แล้ว', 'success');
+    });
+    document.getElementById('btnResetRules').addEventListener('click', () => {
+      state.rules = { ...DEFAULT_RULES };
+      saveJson(STORAGE_KEYS.rules, state.rules);
+      populateRulesForm();
+      readRulesFromForm();
+      showToast('คืนค่ามาตรฐานสูตร 3 ด่านแล้ว', 'info');
+    });
+    document.getElementById('btnSyncRulesToCloud').addEventListener('click', () => {
+      readRulesFromForm();
+      syncRulesToCloud();
+    });
+
+    // Position Tracker
+    document.getElementById('btnSavePosition').addEventListener('click', () => {
+      const usdIn = parseFloat(document.getElementById('posEntryUsd').value);
+      const thbIn = parseFloat(document.getElementById('posEntryThb').value);
+      let entryUsd = Number.isFinite(usdIn) && usdIn > 0 ? usdIn : 0;
+      let entryThb = Number.isFinite(thbIn) && thbIn > 0 ? thbIn : 0;
+      if (!entryUsd && entryThb) {
+        entryUsd = entryThb / (state.fxUsdThb * THAI_GOLD_FACTOR);
+      } else if (entryUsd && !entryThb) {
+        entryThb = usdToThaiGoldBaht(entryUsd, state.fxUsdThb);
+      }
+      if (!entryUsd) return showToast('กรุณากรอกราคาทุน (USD หรือ บาท)', 'error');
+      state.position = { entryUsd, entryThb };
+      saveJson(STORAGE_KEYS.position, state.position);
+      readRulesFromForm();
+      showToast('บันทึกไม้ที่ถือเรียบร้อย ระบบจะเตือนเมื่อถึง TP/SL', 'success');
+    });
+
+    document.getElementById('btnClearPosition').addEventListener('click', () => {
+      state.position = null;
+      localStorage.removeItem(STORAGE_KEYS.position);
+      document.getElementById('posEntryUsd').value = '';
+      document.getElementById('posEntryThb').value = '';
+      readRulesFromForm();
+      showToast('ล้างข้อมูลไม้ที่ถือแล้ว', 'info');
+    });
+
+    document.getElementById('btnClearLog').addEventListener('click', () => {
+      state.alertLog = [];
+      saveJson(STORAGE_KEYS.alertLog, []);
+      renderAlertLog();
+    });
+
+    // LINE OA Modal
+    const modal = document.getElementById('lineModal');
+    const urlInput = document.getElementById('cfgAppsScriptUrl');
+    const statusBox = document.getElementById('appsScriptStatusBox');
+    const gasBox = document.getElementById('gasCodePreview');
+
+    // Embedded GoldHunterAlert.gs for standalone file:// usage
+    gasBox.value = "/**\n * GoldHunterAlert.gs \u2014 \u0e23\u0e30\u0e1a\u0e1a\u0e41\u0e08\u0e49\u0e07\u0e40\u0e15\u0e37\u0e2d\u0e19\u0e40\u0e17\u0e23\u0e14\u0e17\u0e2d\u0e07\u0e04\u0e33 3 \u0e14\u0e48\u0e32\u0e19 24 \u0e0a\u0e21. \u0e1c\u0e48\u0e32\u0e19 LINE OA\n * (\u0e23\u0e2d\u0e07\u0e23\u0e31\u0e1a\u0e17\u0e31\u0e49\u0e07\u0e17\u0e2d\u0e07\u0e04\u0e33\u0e42\u0e25\u0e01 XAU/USD \u0e41\u0e25\u0e30\u0e17\u0e2d\u0e07\u0e04\u0e33\u0e41\u0e17\u0e48\u0e07\u0e44\u0e17\u0e22 96.5%)\n *\n * \u0e27\u0e34\u0e18\u0e35\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07:\n * 1. \u0e40\u0e1b\u0e34\u0e14 Google Sheet > \u0e2a\u0e48\u0e27\u0e19\u0e02\u0e22\u0e32\u0e22 (Extensions) > Apps Script\n * 2. \u0e27\u0e32\u0e07\u0e42\u0e04\u0e49\u0e14\u0e19\u0e35\u0e49 \u0e41\u0e25\u0e49\u0e27\u0e01\u0e23\u0e2d\u0e01 LINE_CHANNEL_ACCESS_TOKEN \u0e41\u0e25\u0e30 LINE_USER_ID \u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e14\u0e49\u0e32\u0e19\u0e25\u0e48\u0e32\u0e07\n *    (\u0e2b\u0e49\u0e32\u0e21\u0e19\u0e33 Token \u0e44\u0e1b\u0e27\u0e32\u0e07\u0e2b\u0e23\u0e37\u0e2d commit \u0e02\u0e36\u0e49\u0e19 GitHub Public Repo \u0e40\u0e14\u0e47\u0e14\u0e02\u0e32\u0e14)\n * 3. \u0e01\u0e14\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e1f\u0e31\u0e07\u0e01\u0e4c\u0e0a\u0e31\u0e19 setupGoldHunterTrigger \u0e41\u0e25\u0e49\u0e27\u0e01\u0e14 Run 1 \u0e04\u0e23\u0e31\u0e49\u0e07 (\u0e15\u0e31\u0e49\u0e07\u0e40\u0e0a\u0e47\u0e01\u0e17\u0e38\u0e01 5 \u0e19\u0e32\u0e17\u0e35 24 \u0e0a\u0e21.)\n * 4. \u0e01\u0e14 Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone)\n * 5. \u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01 Web App URL \u0e44\u0e1b\u0e27\u0e32\u0e07\u0e43\u0e19\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e27\u0e47\u0e1a Gold Hunter > \u0e1b\u0e38\u0e48\u0e21 \"\ud83d\udcac LINE OA / \u0e15\u0e31\u0e49\u0e07\u0e04\u0e48\u0e32\"\n */\n\nconst LINE_CHANNEL_ACCESS_TOKEN = ''; // <-- \u0e43\u0e2a\u0e48 LINE Channel Access Token \u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48\nconst LINE_USER_ID = '';              // <-- \u0e43\u0e2a\u0e48 LINE User ID \u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48\n\nconst GOLD_VERSION = '1.0-gold-hunter';\nconst THAI_GOLD_FACTOR = 0.472955;\n\nconst DEFAULT_GOLD_RULES = {\n  requireEma200: true,\n  pullbackMin: 0.5,\n  pullbackMax: 8.0,\n  rsiBuyMin: 30,\n  rsiBuyMax: 52,\n  macdBuyMode: 'cross_or_rising',\n  manualBuyUsd: null,\n  rsiSellMin: 70,\n  macdSellMode: 'bearish_cross',\n  tpPct: 2.5,\n  slPct: 1.5,\n  manualSellUsd: null,\n  alertTf: '4h'\n};\n\nfunction doGet(e) {\n  const action = (e && e.parameter && e.parameter.action) || '';\n  if (action === 'test_line') {\n    const res = pushLineMessage_('\ud83c\udfc6 \u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e08\u0e32\u0e01 Gold Hunter 24/7\\n\u0e40\u0e0a\u0e37\u0e48\u0e2d\u0e21\u0e15\u0e48\u0e2d LINE OA \u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08\u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e41\u0e08\u0e49\u0e07\u0e40\u0e15\u0e37\u0e2d\u0e19\u0e17\u0e2d\u0e07\u0e04\u0e33!');\n    return jsonResponse_({ status: res.ok ? 'success' : 'error', message: res.message });\n  }\n  if (action === 'check_gold_now') {\n    const result = checkGoldHunterAndNotify(true);\n    return jsonResponse_({ status: 'success', result: result });\n  }\n  return jsonResponse_({\n    status: 'ok',\n    version: GOLD_VERSION,\n    lineConfigured: Boolean(LINE_CHANNEL_ACCESS_TOKEN && LINE_USER_ID),\n    rules: getSavedRules_(),\n    position: getSavedPosition_()\n  });\n}\n\nfunction doPost(e) {\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    const action = body.action || '';\n\n    if (action === 'test_line') {\n      const res = pushLineMessage_('\ud83c\udfc6 \u0e17\u0e14\u0e2a\u0e2d\u0e1a\u0e08\u0e32\u0e01 Gold Hunter PWA\\n\u0e23\u0e30\u0e1a\u0e1a\u0e41\u0e08\u0e49\u0e07\u0e40\u0e15\u0e37\u0e2d\u0e19 LINE OA \u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19 24 \u0e0a\u0e21.!');\n      return jsonResponse_({ status: res.ok ? 'success' : 'error', ok: res.ok, message: res.message });\n    }\n\n    if (action === 'gold_push_signal') {\n      const msg = String(body.message || '').trim();\n      if (!msg) return jsonResponse_({ status: 'error', message: 'Empty message' });\n      const res = pushLineMessage_(msg);\n      return jsonResponse_({ status: res.ok ? 'success' : 'error', ok: res.ok, message: res.message });\n    }\n\n    if (action === 'gold_save_config') {\n      const props = PropertiesService.getScriptProperties();\n      if (body.rules) {\n        props.setProperty('GOLD_RULES', JSON.stringify(body.rules));\n      }\n      if (body.position) {\n        props.setProperty('GOLD_POSITION', JSON.stringify(body.position));\n      } else {\n        props.deleteProperty('GOLD_POSITION');\n      }\n      return jsonResponse_({ status: 'success', ok: true, message: 'Saved Gold Hunter config for 24/7 trigger' });\n    }\n\n    if (action === 'check_gold_now') {\n      const result = checkGoldHunterAndNotify(Boolean(body.force));\n      return jsonResponse_({ status: 'success', ok: true, result: result });\n    }\n\n    return jsonResponse_({ status: 'error', message: 'Unknown action: ' + action });\n  } catch (err) {\n    return jsonResponse_({ status: 'error', message: String(err) });\n  }\n}\n\n/**\n * \u0e23\u0e31\u0e19\u0e1f\u0e31\u0e07\u0e01\u0e4c\u0e0a\u0e31\u0e19\u0e19\u0e35\u0e49 1 \u0e04\u0e23\u0e31\u0e49\u0e07\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e2a\u0e23\u0e49\u0e32\u0e07 Trigger \u0e40\u0e0a\u0e47\u0e01\u0e01\u0e23\u0e32\u0e1f\u0e17\u0e2d\u0e07\u0e04\u0e33\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34\u0e17\u0e38\u0e01 5 \u0e19\u0e32\u0e17\u0e35\u0e15\u0e25\u0e2d\u0e14 24 \u0e0a\u0e21.\n */\nfunction setupGoldHunterTrigger() {\n  ScriptApp.getProjectTriggers().forEach(function (t) {\n    if (t.getHandlerFunction() === 'checkGoldHunterAndNotify') {\n      ScriptApp.deleteTrigger(t);\n    }\n  });\n  ScriptApp.newTrigger('checkGoldHunterAndNotify')\n    .timeBased()\n    .everyMinutes(5)\n    .create();\n  Logger.log('\u0e2a\u0e23\u0e49\u0e32\u0e07 Trigger checkGoldHunterAndNotify \u0e17\u0e38\u0e01 5 \u0e19\u0e32\u0e17\u0e35\u0e40\u0e23\u0e35\u0e22\u0e1a\u0e23\u0e49\u0e2d\u0e22');\n}\n\n/**\n * \u0e1f\u0e31\u0e07\u0e01\u0e4c\u0e0a\u0e31\u0e19\u0e2b\u0e25\u0e31\u0e01\u0e17\u0e35\u0e48 Trigger \u0e40\u0e23\u0e35\u0e22\u0e01\u0e17\u0e38\u0e01 5 \u0e19\u0e32\u0e17\u0e35: \u0e14\u0e36\u0e07\u0e41\u0e17\u0e48\u0e07\u0e40\u0e17\u0e35\u0e22\u0e19\u0e17\u0e2d\u0e07\u0e42\u0e25\u0e01 + \u0e17\u0e2d\u0e07\u0e44\u0e17\u0e22 \u0e04\u0e33\u0e19\u0e27\u0e13\u0e2a\u0e39\u0e15\u0e23 3 \u0e14\u0e48\u0e32\u0e19 \u0e41\u0e25\u0e30\u0e41\u0e08\u0e49\u0e07\u0e40\u0e15\u0e37\u0e2d\u0e19 LINE OA\n */\nfunction checkGoldHunterAndNotify(forceSend) {\n  const lock = LockService.getScriptLock();\n  if (!lock.tryLock(15000)) {\n    return { skipped: 'locked' };\n  }\n  try {\n    const rules = getSavedRules_();\n    const position = getSavedPosition_();\n    const tf = rules.alertTf || '4h';\n\n    const candles = fetchGoldCandles_(tf);\n    if (!candles || candles.length < 30) {\n      return { error: 'Not enough candles' };\n    }\n\n    const fx = fetchUsdThb_();\n    const thaiGold = fetchThaiGold_();\n    const analysis = analyzeGold3Stage_(candles, rules, position, fx);\n\n    if (analysis.signal !== 'BUY' && analysis.signal !== 'SELL' && !forceSend) {\n      return { signal: analysis.signal, price: analysis.price, notified: false };\n    }\n\n    const props = PropertiesService.getScriptProperties();\n    const lastCandleTime = candles[candles.length - 1].time;\n    const dedupeKey = tf + '_' + analysis.signal + '_' + lastCandleTime;\n    const prevKey = props.getProperty('GOLD_LAST_ALERT_KEY') || '';\n\n    if (!forceSend && prevKey === dedupeKey) {\n      return { signal: analysis.signal, price: analysis.price, notified: false, reason: 'already_notified_candle' };\n    }\n\n    const thaiSellText = (thaiGold && thaiGold.price && thaiGold.price.gold_bar && thaiGold.price.gold_bar.sell)\n      ? thaiGold.price.gold_bar.sell + ' \u0e1a\u0e32\u0e17'\n      : '\u0e3f' + analysis.plan.entryThb.toLocaleString('en-US');\n\n    const msg = [\n      '\ud83c\udfc6 GOLD HUNTER 24/7 (' + tf.toUpperCase() + ')',\n      analysis.signalTitle + ' (Score ' + analysis.score + '/100)',\n      '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501',\n      '\ud83c\udf0d \u0e17\u0e2d\u0e07\u0e42\u0e25\u0e01 XAU/USD: $' + analysis.price.toFixed(2),\n      '\ud83c\uddf9\ud83c\udded \u0e17\u0e2d\u0e07\u0e41\u0e17\u0e48\u0e07\u0e44\u0e17\u0e22 96.5%: ' + thaiSellText,\n      '\ud83d\udcca EMA200: $' + analysis.ema200.toFixed(1) + ' | RSI(14): ' + analysis.rsi.toFixed(1),\n      '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501',\n      '\ud83c\udfaf \u0e41\u0e1c\u0e19\u0e40\u0e17\u0e23\u0e14:',\n      '\u2022 Entry: $' + analysis.plan.entryUsd.toFixed(2) + ' (~\u0e3f' + analysis.plan.entryThb.toLocaleString('en-US') + ')',\n      '\u2022 SL: $' + analysis.plan.slUsd.toFixed(2) + ' (~\u0e3f' + analysis.plan.slThb.toLocaleString('en-US') + ')',\n      '\u2022 TP1: $' + analysis.plan.tp1Usd.toFixed(2) + ' (~\u0e3f' + analysis.plan.tp1Thb.toLocaleString('en-US') + ')',\n      '\ud83d\udcdd ' + analysis.signalDesc\n    ].join('\\n');\n\n    const pushRes = pushLineMessage_(msg);\n    if (pushRes.ok) {\n      props.setProperty('GOLD_LAST_ALERT_KEY', dedupeKey);\n    }\n    return { signal: analysis.signal, price: analysis.price, notified: pushRes.ok, lineStatus: pushRes.message };\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n/* ---- Market Data Helpers ---- */\n\nfunction fetchGoldCandles_(tf) {\n  const url = 'https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=' + encodeURIComponent(tf) + '&limit=260';\n  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });\n  if (res.getResponseCode() !== 200) return [];\n  const rows = JSON.parse(res.getContentText());\n  return rows.map(function (r) {\n    return {\n      time: r[0],\n      open: parseFloat(r[1]),\n      high: parseFloat(r[2]),\n      low: parseFloat(r[3]),\n      close: parseFloat(r[4])\n    };\n  });\n}\n\nfunction fetchUsdThb_() {\n  try {\n    const res = UrlFetchApp.fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=THB', { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const json = JSON.parse(res.getContentText());\n      if (json.rates && json.rates.THB) return Number(json.rates.THB);\n    }\n  } catch (e) {}\n  return 34.0;\n}\n\nfunction fetchThaiGold_() {\n  try {\n    const res = UrlFetchApp.fetch('https://api.chnwt.dev/thai-gold-api/latest', { muteHttpExceptions: true });\n    if (res.getResponseCode() === 200) {\n      const json = JSON.parse(res.getContentText());\n      if (json.status === 'success') return json.response;\n    }\n  } catch (e) {}\n  return null;\n}\n\n/* ---- 3-Stage Indicator Engine ---- */\n\nfunction calcEma_(values, period) {\n  const k = 2 / (period + 1);\n  const out = [values[0]];\n  for (var i = 1; i < values.length; i++) {\n    out.push(values[i] * k + out[i - 1] * (1 - k));\n  }\n  return out;\n}\n\nfunction calcRsi_(closes, period) {\n  var avgGain = 0, avgLoss = 0;\n  for (var i = 1; i <= period; i++) {\n    var diff = closes[i] - closes[i - 1];\n    if (diff >= 0) avgGain += diff; else avgLoss += -diff;\n  }\n  avgGain /= period;\n  avgLoss /= period;\n  var rsi = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);\n  for (var j = period + 1; j < closes.length; j++) {\n    var d = closes[j] - closes[j - 1];\n    avgGain = (avgGain * (period - 1) + (d > 0 ? d : 0)) / period;\n    avgLoss = (avgLoss * (period - 1) + (d < 0 ? -d : 0)) / period;\n    rsi = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);\n  }\n  return rsi;\n}\n\nfunction analyzeGold3Stage_(candles, rules, position, fx) {\n  const closes = candles.map(function (c) { return c.close; });\n  const last = closes.length - 1;\n  const price = closes[last];\n\n  const ema200 = calcEma_(closes, 200)[last];\n  const rsi = calcRsi_(closes, 14);\n\n  const ema12 = calcEma_(closes, 12);\n  const ema26 = calcEma_(closes, 26);\n  const macd = ema12.map(function (v, i) { return v - ema26[i]; });\n  const sig = calcEma_(macd, 9);\n  const hist = macd.map(function (v, i) { return v - sig[i]; });\n\n  const aboveSignal = macd[last] > sig[last];\n  const freshBullCross = macd[last - 1] <= sig[last - 1] && macd[last] > sig[last];\n  const freshBearCross = macd[last - 1] >= sig[last - 1] && macd[last] < sig[last];\n  const histRising = hist[last] > hist[last - 1] && (aboveSignal || macd[last] > macd[last - 1]);\n  const histFalling = hist[last] < hist[last - 1];\n\n  var recentHigh = 0;\n  var recentLow = 1e9;\n  for (var i = Math.max(0, candles.length - 60); i < candles.length; i++) {\n    if (candles[i].high > recentHigh) recentHigh = candles[i].high;\n    if (candles[i].low < recentLow) recentLow = candles[i].low;\n  }\n  const pullbackPct = recentHigh > 0 ? ((recentHigh - price) / recentHigh) * 100 : 0;\n\n  const s1 = rules.requireEma200 ? price >= ema200 : true;\n  const s2 = pullbackPct >= rules.pullbackMin && pullbackPct <= rules.pullbackMax && rsi >= rules.rsiBuyMin && rsi <= rules.rsiBuyMax;\n  var s3 = false;\n  if (rules.macdBuyMode === 'fresh_cross') s3 = freshBullCross;\n  else if (rules.macdBuyMode === 'above_signal') s3 = aboveSignal;\n  else s3 = freshBullCross || (aboveSignal && histRising) || (histRising && hist[last] < 0);\n\n  const manualBuyHit = Boolean(rules.manualBuyUsd && price <= rules.manualBuyUsd);\n\n  const sellReasons = [];\n  if (rsi >= rules.rsiSellMin) sellReasons.push('RSI ' + rsi.toFixed(1) + ' Overbought');\n  if (rules.macdSellMode === 'bearish_cross' && freshBearCross) sellReasons.push('MACD \u0e15\u0e31\u0e14\u0e25\u0e07\u0e43\u0e15\u0e49 Signal');\n  if (rules.macdSellMode === 'hist_falling' && histFalling && rsi >= rules.rsiSellMin - 5) sellReasons.push('MACD \u0e2d\u0e48\u0e2d\u0e19\u0e41\u0e23\u0e07');\n  if (rules.manualSellUsd && price >= rules.manualSellUsd) sellReasons.push('\u0e16\u0e36\u0e07\u0e40\u0e1b\u0e49\u0e32\u0e02\u0e32\u0e22 $' + rules.manualSellUsd);\n  if (position && position.entryUsd > 0) {\n    const pnl = ((price - position.entryUsd) / position.entryUsd) * 100;\n    if (pnl >= rules.tpPct) sellReasons.push('\u0e16\u0e36\u0e07\u0e40\u0e1b\u0e49\u0e32\u0e01\u0e33\u0e44\u0e23 TP (+' + pnl.toFixed(2) + '%)');\n    if (pnl <= -rules.slPct) sellReasons.push('\u0e2b\u0e25\u0e38\u0e14\u0e08\u0e38\u0e14\u0e04\u0e31\u0e15 SL (' + pnl.toFixed(2) + '%)');\n  }\n\n  var signal = 'NEUTRAL';\n  var signalTitle = '\u26aa \u0e23\u0e2d\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e30';\n  var signalDesc = '\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e04\u0e23\u0e1a\u0e40\u0e07\u0e37\u0e48\u0e2d\u0e19\u0e44\u0e02';\n  if (sellReasons.length > 0) {\n    signal = 'SELL';\n    signalTitle = '\ud83d\udd34 SELL / TAKE PROFIT SIGNAL';\n    signalDesc = sellReasons.join(' \u2022 ');\n  } else if ((s1 && s2 && s3) || manualBuyHit) {\n    signal = 'BUY';\n    signalTitle = '\ud83d\udfe2 BUY SIGNAL \u2014 \u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e15\u0e23 3 \u0e14\u0e48\u0e32\u0e19!';\n    signalDesc = manualBuyHit ? '\u0e23\u0e32\u0e04\u0e32\u0e16\u0e36\u0e07\u0e40\u0e1b\u0e49\u0e32\u0e0b\u0e37\u0e49\u0e2d\u0e17\u0e35\u0e48\u0e15\u0e31\u0e49\u0e07\u0e44\u0e27\u0e49' : '\u0e1c\u0e48\u0e32\u0e19\u0e04\u0e23\u0e1a 3 \u0e14\u0e48\u0e32\u0e19 (EMA200 + \u0e22\u0e48\u0e2d\u0e15\u0e31\u0e27/RSI + MACD \u0e25\u0e31\u0e48\u0e19\u0e44\u0e01)';\n  }\n\n  const score = (s1 ? 35 : 0) + (s2 ? 35 : 0) + (s3 ? 30 : 0);\n  const slUsd = price * (1 - rules.slPct / 100);\n  const tp1Usd = price * (1 + rules.tpPct / 100);\n  const toThb = function (u) { return Math.round((u * fx * THAI_GOLD_FACTOR) / 50) * 50; };\n\n  return {\n    price: price,\n    ema200: ema200,\n    rsi: rsi,\n    score: score,\n    signal: signal,\n    signalTitle: signalTitle,\n    signalDesc: signalDesc,\n    plan: {\n      entryUsd: price,\n      slUsd: slUsd,\n      tp1Usd: tp1Usd,\n      entryThb: toThb(price),\n      slThb: toThb(slUsd),\n      tp1Thb: toThb(tp1Usd)\n    }\n  };\n}\n\n/* ---- LINE OA Push & Storage Helpers ---- */\n\nfunction pushLineMessage_(text) {\n  if (!LINE_CHANNEL_ACCESS_TOKEN || !LINE_USER_ID) {\n    return { ok: false, message: '\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e15\u0e31\u0e49\u0e07\u0e04\u0e48\u0e32 LINE_CHANNEL_ACCESS_TOKEN \u0e2b\u0e23\u0e37\u0e2d LINE_USER_ID' };\n  }\n  const url = 'https://api.line.me/v2/bot/message/push';\n  const res = UrlFetchApp.fetch(url, {\n    method: 'post',\n    contentType: 'application/json',\n    headers: { Authorization: 'Bearer ' + LINE_CHANNEL_ACCESS_TOKEN },\n    payload: JSON.stringify({\n      to: LINE_USER_ID,\n      messages: [{ type: 'text', text: text }]\n    }),\n    muteHttpExceptions: true\n  });\n  const code = res.getResponseCode();\n  return { ok: code >= 200 && code < 300, message: 'HTTP ' + code };\n}\n\nfunction getSavedRules_() {\n  const raw = PropertiesService.getScriptProperties().getProperty('GOLD_RULES');\n  if (!raw) return DEFAULT_GOLD_RULES;\n  try {\n    return Object.assign({}, DEFAULT_GOLD_RULES, JSON.parse(raw));\n  } catch (e) {\n    return DEFAULT_GOLD_RULES;\n  }\n}\n\nfunction getSavedPosition_() {\n  const raw = PropertiesService.getScriptProperties().getProperty('GOLD_POSITION');\n  if (!raw) return null;\n  try {\n    return JSON.parse(raw);\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction jsonResponse_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+
+    document.getElementById('btnOpenLineModal').addEventListener('click', () => {
+      urlInput.value = state.appsScriptUrl;
+      modal.hidden = false;
+    });
+    document.getElementById('btnCloseLineModal').addEventListener('click', () => { modal.hidden = true; });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+
+    document.getElementById('btnSaveAppsScript').addEventListener('click', () => {
+      state.appsScriptUrl = urlInput.value.trim() || DEFAULT_APPS_SCRIPT_URL;
+      localStorage.setItem(STORAGE_KEYS.appsScriptUrl, state.appsScriptUrl);
+      showToast('บันทึก Apps Script URL แล้ว', 'success');
+    });
+
+    document.getElementById('btnTestAppsScript').addEventListener('click', async () => {
+      statusBox.hidden = false;
+      statusBox.className = 'status-box';
+      statusBox.textContent = 'กำลังทดสอบเชื่อมต่อ...';
+      try {
+        const res = await fetch(urlInput.value.trim() || state.appsScriptUrl);
+        const json = await res.json();
+        statusBox.className = 'status-box ok';
+        statusBox.textContent = `✅ เชื่อมต่อสำเร็จ! (v${json.version || '2.x'}) • LINE OA: ${json.lineConfigured ? 'พร้อมใช้งาน' : 'ยังไม่ตั้งค่า Token'}`;
+      } catch (err) {
+        statusBox.className = 'status-box err';
+        statusBox.textContent = `❌ เชื่อมต่อไม่สำเร็จ: ${err.message}`;
+      }
+    });
+
+    document.getElementById('btnTestLinePush').addEventListener('click', async () => {
+      statusBox.hidden = false;
+      statusBox.className = 'status-box';
+      statusBox.textContent = 'กำลังส่งข้อความทดสอบเข้า LINE OA...';
+      try {
+        state.appsScriptUrl = urlInput.value.trim() || state.appsScriptUrl;
+        const json = await postAppsScript({ action: 'test_line' });
+        statusBox.className = 'status-box ok';
+        statusBox.textContent = `✅ ส่งข้อความทดสอบเข้า LINE OA แล้ว! (${json.message || 'OK'})`;
+      } catch (err) {
+        statusBox.className = 'status-box err';
+        statusBox.textContent = `❌ ส่งทดสอบไม่สำเร็จ: ${err.message}`;
+      }
+    });
+
+    document.getElementById('btnCopyGasCode').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(gasBox.value);
+        showToast('คัดลอกโค้ด GoldHunterAlert.gs แล้ว', 'success');
+      } catch {
+        gasBox.select();
+        document.execCommand('copy');
+        showToast('คัดลอกโค้ดแล้ว', 'success');
+      }
+    });
+
+    window.addEventListener('resize', () => renderCharts());
+
+    // Service Worker registration (skipped on file://)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Initial load + auto-refresh every 30s
+    refreshAllData(false);
+    setInterval(() => {
+      state.countdown -= 1;
+      if (state.countdown <= 0) {
+        refreshAllData(false);
+      }
+    }, 1000);
+    // PWA Install App (1-tap on Android Chrome/Edge, visual guide on iPhone Safari)
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('btnInstallApp');
+    const installModal = document.getElementById('installModal');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone && installBtn) {
+      installBtn.style.display = 'none';
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.style.display = 'inline-flex';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installBtn) installBtn.style.display = 'none';
+      showToast('ติดตั้งแอป Gold Hunter ลงมือถือเรียบร้อย! 🎉', 'success');
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+          }
+        } else if (installModal) {
+          installModal.hidden = false;
+        }
+      });
+    }
+    const btnCloseInstall = document.getElementById('btnCloseInstallModal');
+    if (btnCloseInstall && installModal) {
+      btnCloseInstall.addEventListener('click', () => { installModal.hidden = true; });
+      installModal.addEventListener('click', (e) => { if (e.target === installModal) installModal.hidden = true; });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    DEFAULT_RULES,
+    THAI_GOLD_FACTOR,
+    calcEMA,
+    calcRSI,
+    calcMACD,
+    usdToThaiGoldBaht,
+    analyzeGoldHunter
+  };
+}
+
+</script>
+</body>
+</html>
